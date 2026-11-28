@@ -103,6 +103,10 @@ def test_review_trace_and_bounded_output(tmp_path):
     governance, request, _, _ = setup(tmp_path, {})
     assessment = governance.assess("submitter", request)
     projection = json.loads(build_snapshot(governance, assessment))
+    candidate = projection["candidate"]
+    assert not {"runtime", "security"} & candidate.keys()
+    for tool in candidate["components"]["tools"].values():
+        assert not {"permissions", "security"} & tool.keys()
     context = projection["governance_context"]
     assert context["ownership"] == assessment["ownership"]
     assert context["baseline_authority"] == assessment["baseline_authority"]
@@ -248,3 +252,38 @@ def test_gemini_uses_compact_wire_schema_without_weakening_local_validation(monk
     assert result["status"] == status
     if status == "rejected":
         assert result["validation_issue_types"] == ["string_pattern_mismatch"]
+
+
+@pytest.mark.parametrize("envelope", [
+    {"model": "synthetic-served-r1", "choices": []},
+    {"choices": [{"message": {"content": '{"findings":[]}'}, "finish_reason": "stop"}]},
+    {"model": "synthetic-served-r1", "choices": [{"message": {"content": "\ud800"}, "finish_reason": "stop"}]},
+])
+def test_malformed_provider_reply_settles_reported_usage(tmp_path, monkeypatch, envelope):
+    from agent_release_lab.reviewers import providers
+
+    calls = []
+
+    class Transport:
+        def open(self, request, timeout):
+            calls.append(request)
+            return BytesIO(json.dumps(envelope | {
+                "usage": {"prompt_tokens": 60000, "completion_tokens": 10},
+            }).encode())
+
+    monkeypatch.setattr(providers, "build_opener", lambda *args: Transport())
+    governance, request, _, _ = setup(tmp_path, {})
+    assessment_id = governance.assess("submitter", request)["assessment_id"]
+    store = AdvisoryStore(governance)
+    config = ReviewerConfig(provider="chat-completions", model="synthetic-model",
+                            endpoint="https://synthetic.example/chat/completions", cumulative_token_budget=110000)
+    provider = ChatCompletions(config.endpoint, None)
+    result = store.run("release", assessment_id, config, provider)
+
+    assert result["status"] == "unavailable"
+    assert result["provider_error"] == {"kind": "invalid_response_envelope"}
+    assert result["structured_output_valid"] is None and result["findings"] == []
+    assert result["usage"] == {"input_tokens": 60000, "output_tokens": 10, "source": "provider"}
+    assert result["budget"]["charged_tokens"] == store.budget_used() == 60010
+    assert store.run("release", assessment_id, config, provider)["reason"] == "cumulative_budget_exceeded"
+    assert len(calls) == 1

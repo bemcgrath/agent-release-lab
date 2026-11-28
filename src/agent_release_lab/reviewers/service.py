@@ -44,7 +44,7 @@ BOUNDARY = (
 WORKERS = ThreadPoolExecutor(max_workers=2, thread_name_prefix="advisory-review")
 SLOTS = BoundedSemaphore(2)
 MODEL_ID = TypeAdapter(Identifier)
-ADAPTER_REVISIONS = {"fake": "fake-v1", "chat-completions": "chat-completions-v3"}
+ADAPTER_REVISIONS = {"fake": "fake-v1", "chat-completions": "chat-completions-v4"}
 RETAINED_OUTPUT_BYTES = 16384
 
 
@@ -151,22 +151,22 @@ class AdvisoryStore:
 
 def _request_review(provider: ReviewerProvider, request: ReviewInput):
     if not SLOTS.acquire(blocking=False):
-        return None, "reviewer_busy", None
+        return None, "reviewer_busy"
     try:
         future = WORKERS.submit(provider.review, request)
     except Exception:
         SLOTS.release()
-        return None, "provider_unavailable", {"kind": "worker_unavailable"}
+        return None, ProviderFailure("worker_unavailable")
     future.add_done_callback(lambda _: SLOTS.release())
     try:
-        return future.result(timeout=request.timeout_seconds), None, None
+        return future.result(timeout=request.timeout_seconds), None
     except ProviderFailure as error:
-        return None, "provider_unavailable", error.diagnostic
+        return None, error
     except TimeoutError:
         future.cancel()
-        return None, "provider_timeout", {"kind": "review_deadline"}
+        return None, "provider_timeout"
     except Exception:
-        return None, "provider_unavailable", {"kind": "adapter_error"}
+        return None, ProviderFailure("adapter_error")
 
 
 def evaluate_snapshot(
@@ -215,9 +215,14 @@ def evaluate_snapshot(
             return result | {"reason": "cumulative_budget_exceeded"}
         result["budget"]["reserved_tokens"] = config.max_total_tokens
     started = perf_counter()
-    reply, error, diagnostic = _request_review(provider, request)
+    reply, error = _request_review(provider, request)
     result["latency_ms"] = int((perf_counter() - started) * 1000)
+    if isinstance(error, ProviderFailure):
+        if error.usage is not None:
+            result["usage"] = error.usage.model_dump(mode="json")
+        return result | {"reason": "provider_unavailable", "provider_error": error.diagnostic}
     if error:
+        diagnostic = {"kind": "review_deadline"} if error == "provider_timeout" else None
         return result | {"reason": error, "provider_error": diagnostic}
 
     try:

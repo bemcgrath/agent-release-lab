@@ -10,19 +10,16 @@ def hide_artifact(evidence: dict) -> dict:
     return {key: value for key, value in evidence.items() if key != "untrusted_excerpt"}
 
 
-def build_snapshot(governance: Governance, assessment: dict) -> bytes:
+def load_candidate(governance: Governance, assessment: dict) -> dict | None:
+    try:
+        return governance.registry.get_manifest(assessment["candidate_fingerprint"]).model_dump(mode="json")
+    except (RecordMissing, ValueError, RecursionError):
+        return None
+
+
+def project_evidence(governance: Governance, assessment: dict) -> list[dict]:
     registry = governance.registry
     candidate_fingerprint = assessment["candidate_fingerprint"]
-    try:
-        candidate = registry.get_manifest(candidate_fingerprint).model_dump(mode="json")
-        # Opaque settings may contain irrelevant free-form configuration. Only keep pins and scope.
-        candidate.pop("runtime", None)
-        candidate.pop("security", None)
-        for tool in candidate["components"]["tools"].values():
-            tool.pop("permissions", None)
-            tool.pop("security", None)
-    except (RecordMissing, ValueError, RecursionError):
-        candidate = None
     evidence = []
     for reference in assessment["evidence"]:
         item = dict(reference, available=False)
@@ -39,6 +36,18 @@ def build_snapshot(governance: Governance, assessment: dict) -> bytes:
         except (RecordMissing, RecordConflict, EvidenceMismatch, ValueError, RecursionError):
             pass
         evidence.append(item)
+    return evidence
+
+
+def build_snapshot(governance: Governance, assessment: dict) -> bytes:
+    candidate = load_candidate(governance, assessment)
+    if candidate is not None:
+        # Opaque settings may contain irrelevant free-form configuration. Only keep pins and scope.
+        candidate.pop("runtime", None)
+        candidate.pop("security", None)
+        for tool in candidate["components"]["tools"].values():
+            tool.pop("permissions", None)
+            tool.pop("security", None)
     changes = assessment.get("comparison")
     if changes is not None:
         changes = [
@@ -67,5 +76,5 @@ def build_snapshot(governance: Governance, assessment: dict) -> bytes:
         ],
         "changes": changes,
         "controls": assessment.get("control_details", {}),
-        "evidence": evidence,
+        "evidence": project_evidence(governance, assessment),
     })

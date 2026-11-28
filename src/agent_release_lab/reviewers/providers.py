@@ -14,9 +14,10 @@ from .contracts import Findings, ProviderReply, ReviewInput, Usage
 class ProviderFailure(Exception):
     """A provider failure with safe metadata and no transport or response text."""
 
-    def __init__(self, kind: str, http_status: int | None = None):
+    def __init__(self, kind: str, http_status: int | None = None, *, usage: Usage | None = None):
         super().__init__(kind)
         self.diagnostic = {"kind": kind}
+        self.usage = usage
         if http_status is not None:
             self.diagnostic["http_status"] = http_status
 
@@ -114,26 +115,28 @@ class ChatCompletions:
             raise ProviderFailure("response_too_large")
         try:
             data = json.loads(raw)
-            choice = data["choices"][0]
-            message = choice["message"]
-            model = data["model"]
-            if not isinstance(message, dict) or not isinstance(model, str):
-                raise ValueError
-        except (ValueError, TypeError, KeyError, IndexError, RecursionError):
+        except (ValueError, RecursionError):
             raise ProviderFailure("invalid_response_envelope") from None
-        content = message.get("content")
-        complete = (
-            choice.get("finish_reason") == "stop" and isinstance(content, str)
-            and not message.get("tool_calls") and not message.get("refusal")
-        )
         try:
             usage = Usage(input_tokens=data["usage"]["prompt_tokens"],
                           output_tokens=data["usage"]["completion_tokens"], source="provider")
         except (KeyError, TypeError, ValueError):
             usage = Usage(input_tokens=None, output_tokens=None, source="unknown")
-        return ProviderReply(
-            content.encode("utf-8") if isinstance(content, str) else b"", model, usage, complete,
+        try:
+            choice = data["choices"][0]
+            message = choice["message"]
+            model = data["model"]
+            if not isinstance(message, dict) or not isinstance(model, str):
+                raise ValueError
+            content = message.get("content")
+            output = content.encode("utf-8") if isinstance(content, str) else b""
+        except (ValueError, TypeError, KeyError, IndexError):
+            raise ProviderFailure("invalid_response_envelope", usage=usage) from None
+        complete = (
+            choice.get("finish_reason") == "stop" and isinstance(content, str)
+            and not message.get("tool_calls") and not message.get("refusal")
         )
+        return ProviderReply(output, model, usage, complete)
 
 
 class FakeReviewer:
