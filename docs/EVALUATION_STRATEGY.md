@@ -33,3 +33,6 @@ Pin dataset, labels, policy, candidate, evidence, adapter, prompts, models, runn
 - As provisional pilot budgets, target p95 latency of at most 10 seconds per case for C and 20 for D, and mean model cost of at most USD 0.05 for C and USD 0.10 for D. Record provider rates and treat missing usage as unknown.
 
 Lock labels, thresholds and budgets before scored runs. Report absolute counts and uncertainty alongside rates. These targets guide the pilot and the initial dataset is too small for broad performance claims.
+
+
+The [offline Phase 4 runner](COMPARATIVE_EXPERIMENTS.md) implements the four arms with local synthetic reviewers. It reports an automated arm-blind explanation rubric as a provisional measurement and retains case-level findings for later human grading.

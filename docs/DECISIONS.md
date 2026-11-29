@@ -60,3 +60,9 @@
 - Reserve cumulative usage in the shared SQLite registry before provider calls. Charge reported usage when available and retain conservative reservations for estimates, unknown usage and interrupted calls.
 - Capture prompt content, adapter revision, effective inference settings and the reviewer configuration digest. Allow opt-in bounded raw output retention and label model confidence as uncalibrated.
 - Provide an explicit, billable smoke command over five synthetic scenarios. Keep live calls outside CI and require separate maintainer authorization.
+
+
+## Phase 4 comparative pilot
+
+- Share the versioned Ledger Finch fixture builder with governance regression tests. Freeze observations before assessment and pin labels separately. Keep the primary recommendation constant across A, C and D and isolate the secondary reviewer from primary and gate output.
+- Use local deterministic reviewer simulations to validate scoring and safety invariants without provider credentials. Keep reviewer recommendations distinct from gate eligibility and report their disagreements. Scope the first explanation scores to the automated arm-blind rubric pending human grading.

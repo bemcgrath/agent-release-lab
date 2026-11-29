@@ -52,3 +52,8 @@ Open `http://127.0.0.1:8000/` for the interactive Ledger Finch demonstration. Co
 ## License
 
 Agent Release Lab is licensed under the [Apache License 2.0](LICENSE).
+
+
+## Comparative pilot
+
+Run the [Phase 4 comparative experiment](docs/COMPARATIVE_EXPERIMENTS.md) to compare four release-review arms across all 22 synthetic cases. Both experimental reviewers run locally without credentials or paid APIs.
