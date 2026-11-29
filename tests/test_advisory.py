@@ -291,6 +291,8 @@ def test_dashboard_live_views_and_advisory_api(tmp_path, monkeypatch):
             assert review["status"] == "completed"
             detail = (await client.get(f"/v1/dashboard/assessments/{identifier}", headers=headers)).json()
             assert detail["reviews"] == [review] and detail["assessment"] == assessment
+            candidate = governance.registry.get_manifest(assessment["candidate_fingerprint"])
+            assert detail["candidate"] == candidate.model_dump(mode="json")
             assert "untrusted_excerpt" not in detail["evidence"][0]
             result = await client.get("/v1/advisory/reviews/" + review["id"], headers=outside)
             assert result.status_code == 403

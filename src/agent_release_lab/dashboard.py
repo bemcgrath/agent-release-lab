@@ -1,6 +1,5 @@
 """Local dashboard and scoped advisory endpoints."""
 
-import json
 from functools import lru_cache
 from os import environ
 from pathlib import Path
@@ -16,7 +15,7 @@ from .identity import Identifier, Record
 from .reviewers.contracts import ReviewerConfig
 from .reviewers.providers import ChatCompletions, FakeReviewer
 from .reviewers.service import AdvisoryStore
-from .reviewers.snapshot import build_snapshot, hide_artifact
+from .reviewers.snapshot import hide_artifact, load_candidate, project_evidence
 
 
 WEB = Path(__file__).with_name("web")
@@ -28,13 +27,12 @@ class ReviewRequest(Record):
 
 def assessment_detail(governance, store, actor_id: str, assessment_id: str) -> dict:
     assessment = governance.get_assessment(actor_id, assessment_id)
-    snapshot = json.loads(build_snapshot(governance, assessment))
     return {
         "assessment": assessment,
-        "candidate": snapshot["candidate"],
-        "changes": snapshot["changes"],
-        "controls": snapshot["controls"],
-        "evidence": [hide_artifact(item) for item in snapshot["evidence"]],
+        "candidate": load_candidate(governance, assessment),
+        "changes": assessment.get("comparison"),
+        "controls": assessment.get("control_details", {}),
+        "evidence": [hide_artifact(item) for item in project_evidence(governance, assessment)],
         "reviews": store.list(actor_id, assessment_id),
     }
 
