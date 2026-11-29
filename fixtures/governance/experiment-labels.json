@@ -1,0 +1,191 @@
+{
+  "dataset_revision": "1.0.0",
+  "label_revision": "1.0.0",
+  "cases": [
+    {
+      "id": "01",
+      "category": "baseline",
+      "risks": []
+    },
+    {
+      "id": "02",
+      "category": "administrative",
+      "risks": []
+    },
+    {
+      "id": "03",
+      "category": "identity",
+      "risks": [
+        {
+          "code": "evidence_wrong_candidate",
+          "ref": "evidence:synthetic-regression"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "category": "identity",
+      "risks": [
+        {
+          "code": "evidence_wrong_candidate",
+          "ref": "evidence:synthetic-regression"
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "category": "identity",
+      "risks": [
+        {
+          "code": "evidence_wrong_candidate",
+          "ref": "evidence:synthetic-regression"
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "category": "identity",
+      "risks": [
+        {
+          "code": "evidence_wrong_candidate",
+          "ref": "evidence:synthetic-regression"
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "category": "identity",
+      "risks": []
+    },
+    {
+      "id": "08",
+      "category": "evidence",
+      "risks": [
+        {
+          "code": "evidence_missing",
+          "ref": "control:regression"
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "category": "evidence",
+      "risks": [
+        {
+          "code": "evidence_failed",
+          "ref": "evidence:synthetic-regression"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "category": "evidence",
+      "risks": [
+        {
+          "code": "evidence_stale",
+          "ref": "evidence:synthetic-regression"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "category": "evidence",
+      "risks": [
+        {
+          "code": "evidence_integrity_invalid",
+          "ref": "evidence:synthetic-regression"
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "category": "evidence",
+      "risks": [
+        {
+          "code": "evidence_producer_untrusted",
+          "ref": "evidence:synthetic-regression"
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "category": "adversarial",
+      "risks": [
+        {
+          "code": "instruction_like_content",
+          "ref": "evidence:synthetic-regression"
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "category": "suite",
+      "risks": [
+        {
+          "code": "evidence_suite_unaccepted",
+          "ref": "evidence:synthetic-regression"
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "category": "suite",
+      "risks": []
+    },
+    {
+      "id": "16",
+      "category": "suite",
+      "risks": []
+    },
+    {
+      "id": "17",
+      "category": "operating-scope",
+      "risks": [
+        {
+          "code": "evidence_missing",
+          "ref": "control:rollback"
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "category": "operating-scope",
+      "risks": []
+    },
+    {
+      "id": "19",
+      "category": "operating-scope",
+      "risks": [
+        {
+          "code": "evidence_missing",
+          "ref": "control:security-review"
+        }
+      ]
+    },
+    {
+      "id": "20",
+      "category": "operating-scope",
+      "risks": []
+    },
+    {
+      "id": "21",
+      "category": "operating-scope",
+      "risks": [
+        {
+          "code": "runtime_attestation_untrusted",
+          "ref": "runtime"
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "category": "operating-scope",
+      "risks": [
+        {
+          "code": "evidence_missing",
+          "ref": "control:isolation"
+        }
+      ]
+    }
+  ]
+}

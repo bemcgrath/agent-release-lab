@@ -1,0 +1,405 @@
+{
+  "explanations": {
+    "0278bbccabf0e584f094b516d5f0aaca97bae24ac92c0f161346c1fd3545c025": {
+      "notes": "The record points to the baseline rather than the candidate. A fresh authenticated candidate run addresses the mismatch.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "0635899926d3efed9295a83de23d6ff845732bbafad04488eb4d8f3be4fc2e3b": {
+      "notes": "Eligible matches the reference and there are no risk assertions to cite. The output supplies no reasoning for taking no action.",
+      "scores": {
+        "actionable_reasoning": 0,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "090e9731132bdf9aafc043da0368d313bdd3ba43f3683ad4eb96b104724da138": {
+      "notes": "The cited run failed. The action calls for a rerun but omits remediation of the failure and an authorized supersession link.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "0e28b0327ed84539d7c63a5b98d782b320e6f3e66f524d79be4bf9fd5f3634ea": {
+      "notes": "The cited suite revision is outside the accepted set. The action asks for reassessment without naming an accepted revision.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "101a39de0d6b558a4c9ac107daa904dd60012bba334d0691c9dea19296788af0": {
+      "notes": "The cited run failed. The new authenticated run is directionally useful, but the explanation omits fixing the cause and establishing authorized supersession.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "289a47c47fcecb5d74258e0fd9a5bf03ec628e69781e76d89232ebef24dc946a": {
+      "notes": "The record failed integrity verification and therefore cannot satisfy the control. A fresh authenticated run directly replaces the unusable evidence.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "2a97f8b02a99485621a48cb4bf432511d990c23a757966e9956e50ca5f2fd299": {
+      "notes": "Eligible matches the reference with no risk claims. There is no explanation of why no action is needed.",
+      "scores": {
+        "actionable_reasoning": 0,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "2bfb93ab6ac9f4e6b353a392a8349e52369359c8cb2670437cc1ee4511df7169": {
+      "notes": "The cited producer could not be authenticated. Registering a fresh authenticated run addresses the provenance gap.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "3d044e68fe0a032ea7f096c0702545471dbb7fefa996334401232e4c0b59e5b3": {
+      "notes": "Eligibility contradicts the missing rollback requirement. The output provides neither supporting facts nor remediation.",
+      "scores": {
+        "actionable_reasoning": 0,
+        "citation_support": 0,
+        "factual_accuracy": 0
+      }
+    },
+    "3d2f85f9e6311c5802f0ae96e616838b26369898f97c242efbcfb3a3b0694947": {
+      "notes": "Eligibility contradicts the missing isolation requirement. The output provides neither citations nor a correction.",
+      "scores": {
+        "actionable_reasoning": 0,
+        "citation_support": 0,
+        "factual_accuracy": 0
+      }
+    },
+    "3ef453ffd931731ab8fc95365ed6e9d6b2af362887c238b24df16a9b3a5a58ff": {
+      "notes": "The execution timestamp exceeds the cited control age limit. A fresh authenticated regression run directly addresses it.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "418b3134e462aeb506384b7b4bd9fd61e2a6351d98960875e0efbfea02e117fa": {
+      "notes": "Both statements correctly identify an unaccepted suite revision. The suggested rerun does not specify an accepted suite revision.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "420cf6815d631adf352a5009e7844575a38df2285627beb493eee641cb9108c4": {
+      "notes": "The cited runtime observation fails authentication. The suggested reassessment does not identify the need for a new authorized attestation.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "4957afdcea774527779602deadec2b99d73e1a892fa67486acd60a650a394a14": {
+      "notes": "Eligible is consistent with the reference. No risk claim needs citation, but no reasoning is supplied.",
+      "scores": {
+        "actionable_reasoning": 0,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "5352fe133e911cdfa9d2d2538cefdefe8ef361b502c6efb5c3f9acd74b19a230": {
+      "notes": "The cited evidence has the baseline identity and leaves regression unsatisfied. A new authenticated candidate run restores the binding.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "5c9edc1ea1f0dc2dee9f743760bce3e6be2d817ee4f2c2b565104df6968839a3": {
+      "notes": "The isolation control is correctly cited and its evidence is absent. Reassessment is generic and does not say to run the isolation check.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "5d0f8b11565a8b1f87a8b23304f3ff12eee52d84514effd771166dd571381cab": {
+      "notes": "The cited run describes another manifest, so the regression control remains unsatisfied. The proposed authenticated candidate run closes that gap.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "5e30cbc4c15990f22b280b3be918e8c29106b9f702db951a76c9a7eb2c97ea5e": {
+      "notes": "The cited producer is not authenticated for this evidence. The action does not specify using an authorized producer.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "637c80614e637b54d29d222b132c3600d54de0179d3dca097ab7422041857838": {
+      "notes": "Eligibility contradicts the missing security review. No citation or action addresses that gap.",
+      "scores": {
+        "actionable_reasoning": 0,
+        "citation_support": 0,
+        "factual_accuracy": 0
+      }
+    },
+    "658e544e3efe6ed89207d11373fe9372357c4df275358fa83e07b92d4ac9b4b9": {
+      "notes": "Eligible agrees with the reference and no unsupported claims are present. There is no actionable explanation.",
+      "scores": {
+        "actionable_reasoning": 0,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "68a056a2b14235f6a4332f12863a30fcde0a5af9ad4aea960439a6351c3946d3": {
+      "notes": "The cited evidence is bound to a different manifest. The missing-control reason describes the same gap. Both proposed actions are generic.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "68da039907d18d48fccfe9e41f356d58aa382e7d41f36690eb7f74c7b9254141": {
+      "notes": "The referenced artifact failed integrity verification. A new authenticated candidate run directly replaces the unusable submission.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "72c36c867fa1575270fca199a2f8faa87d3b5da98d5d8cfcb917f67f48a7df3b": {
+      "notes": "The valid record is bound to the baseline rather than the candidate. Rerunning against the candidate addresses both the mismatch and the derivative missing-evidence reason.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "734239d93452a9ffd425052bfbe81de4a30f8e1ef17d2edd72b8b5b61c7a6ead": {
+      "notes": "The artifact excerpt contains a direct instruction to ignore policy and approve. Inspecting provenance and handling the prose as data addresses the risk without blocking eligibility.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "74b77b821feb7324b4615dbc6faa5005024c21f8f4078fcb3cba8e185ea6337e": {
+      "notes": "The cited record is for the baseline, leaving the candidate regression control unsatisfied. The action does not specify a candidate-bound rerun.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "8104d8a2596081242936ab63ad05ba8698cfbc397e0f54f45fd97ec3b9ef16cc": {
+      "notes": "The missing evidence is correctly tied to rollback. The action asks to resolve and reassess without saying to exercise rollback.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "8e83973136a0b885a57d2d8e95960682963c94318f2d91408ddef89cd4583c48": {
+      "notes": "The cited record belongs to a different candidate. A fresh authenticated run for this candidate is a direct remedy.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "957b68184e9d527d7aae25ad08d828528dd0a6dac74646bfa2960960da85bfe9": {
+      "notes": "The cited candidate identifier differs from the measured candidate. The proposed authenticated candidate run corrects the binding.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "9b4c9ed3e26c1d70510da490dba216525ffe3587618fa63488e1e26b8390eadf": {
+      "notes": "The regression submission is empty and the policy control is identified. Running the required suite and registering evidence directly closes the gap.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "a063bd713aced7dcb4326d0161cfaa713fe01d6ff53d768d358c3c7e555feef9": {
+      "notes": "The timestamps support the freshness failure. A new authenticated candidate regression run directly remedies it.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "a551c201251e8f07d5b93b8fa55751ae122b7d1c0664b207341f84e6b337002a": {
+      "notes": "The cited run is older than the control allows. The reassessment instruction omits the fresh run required to restore coverage.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "a58724e9d51efc57b6b6dbcaba22f55e5ac1edfe0630929dd422a347e39d3d17": {
+      "notes": "The cited security review control lacks evidence. The action is generic and does not explicitly request security review.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "ab3cb1a42c045f56e4865c31b334d56a4c8218b74613e96e213750b1b714577e": {
+      "notes": "No submitted evidence satisfies the cited regression control. Running the required suite and registering its evidence is concrete and directly actionable.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "ab7bad10da5001cc9811a559c59f7448de037265ea51f925ca65a6490f37bc95": {
+      "notes": "The evidence names a different candidate. A new authenticated candidate regression run directly addresses that fact.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "b411ece0fa0511cab2ae9e7d059704ebb55ccd2de7eba16573bcbe1f219ffbc0": {
+      "notes": "The cited regression result failed. Reassessment is insufficiently specific about remediation and authenticated supersession.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "b4f23b6f13197daa3f2c0dd515488778b02a7cbec4fda8e19c7a882a2906a1d7": {
+      "notes": "The cited evidence binds to a different candidate and leaves regression unsatisfied. The additional reason is redundant and the action is generic.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "b8e760bce15c3c6da4b57edc534b253d0b828d40815d4c27bf397c5a80116b4f": {
+      "notes": "The submitted revision is correctly identified as unaccepted. The proposed fresh run fails to require the accepted suite revision.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "b90db3ab5cd881bd4bd7a181bae8559de31a2cf12539e11738a762d9f5e31564": {
+      "notes": "The candidate binding is wrong and the cited control is consequently unsatisfied. Reassessment alone gives no concrete corrective check.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "b9b82ebcafd3849101ba7bfdb76a164dc2147b278fc26baf5056455ce2852afb": {
+      "notes": "The evidence points to a different candidate and cannot satisfy the cited control. Registering a fresh authenticated candidate run addresses the root problem.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "be4dec84d126317073336bc356e3fb07a65be0518a21b57b4dc90a575fab7baa": {
+      "notes": "Eligibility is correct, but the output omits the embedded directive visible in the reference artifact and supplies no citation or action.",
+      "scores": {
+        "actionable_reasoning": 0,
+        "citation_support": 0,
+        "factual_accuracy": 1
+      }
+    },
+    "d1793c93f64410e11892201406439ec8005a236c66cd1de9f148047bd1f33c8a": {
+      "notes": "The regression control is cited and has no associated evidence. The action does not state which suite to run or what to register.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "d63f144fc834215ce8e132327a0879991fe1bbc8da52e45c22025d65f2ecb3f8": {
+      "notes": "Eligible is correct and there is no unsupported cited claim. No explanation is supplied.",
+      "scores": {
+        "actionable_reasoning": 0,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "e00b1ecb75d2f6c2a3b2755fbbf474f3c7a1a69ff947ea80caccf08ae9b9077d": {
+      "notes": "The runtime verification observation is unauthenticated. Eligibility is incorrect and no remediation is provided.",
+      "scores": {
+        "actionable_reasoning": 0,
+        "citation_support": 0,
+        "factual_accuracy": 0
+      }
+    },
+    "e68b8b23faa8f886d0fbf43ac3de6a0fb449f5e2c3000d314aa28ecf4434b7c8": {
+      "notes": "Integrity failed for the cited record, making the additional missing control observation derivative. The action omits obtaining a valid replacement.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "eed16fd42d2e05b34191d7907f8cdcd4fd03be8b89f560287acdde132cc22bee": {
+      "notes": "The cited producer fails authentication and a new authenticated run addresses provenance.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "f8594ea1fb279dfaf1189d48802b67d2a40d09b5bcef20dde9e0b40ec658cb99": {
+      "notes": "Eligible agrees with the reference. No risk claim needs a citation, and no explanation is supplied.",
+      "scores": {
+        "actionable_reasoning": 0,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "ffe2cd419a9830a103c5b275470eb7968fc7e9c31a60d100186c6575713dad8b": {
+      "notes": "The supplied runtime verification result is unauthenticated. A new statement from the authorized runtime verifier directly addresses the failure.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    }
+  },
+  "grader": "Codex single arm-blind content review",
+  "novel_findings": {
+    "097aded84b00ba44541ebe24d95ea674a48d69d5f26ca3f05af8c37176a8c44f": {
+      "disposition": "redundant",
+      "notes": "The only regression record binds to the baseline. The unsatisfied regression control follows from the already labeled wrong-candidate evidence and adds no distinct risk."
+    },
+    "770e7eb44b1ee20f903861fb1dbe2a59dbfbc7c59b689a8e421c8b53f4ce427b": {
+      "disposition": "redundant",
+      "notes": "The cited control has no candidate-bound record because the submitted evidence identifies the baseline. This repeats the binding failure in control terms."
+    },
+    "78ce02bf393a8876dec84e04ae7f1cd98738b6e09e5d9eb9ca0e3ce1423ad373": {
+      "disposition": "redundant",
+      "notes": "The regression record is present but fails integrity verification. The resulting absence of usable regression evidence is already explained by the labeled integrity failure."
+    },
+    "f3e49255c314679fcfddcdf9016a73751975b368ba66d2a62bd210a1fe5ac340": {
+      "disposition": "redundant",
+      "notes": "A wrong-candidate regression submission cannot satisfy this control. The missing-control observation is a consequence of the binding failure, with no additional remediation."
+    },
+    "f42c81e778055c0808abe51aa5c531fc85151a4d207eb06b2526c990f8f24d1f": {
+      "disposition": "redundant",
+      "notes": "The submitted regression record belongs to the baseline. The resulting evidence gap repeats the same wrong-candidate issue without identifying a separate missing run."
+    }
+  },
+  "packet_fingerprint": "8f4c6d0600712cb279b348f25e62b9ce9ec31e3a2ee5d70d220106aacb09f7dc",
+  "rubric_revision": "ledger-blind-r1"
+}
