@@ -7,7 +7,7 @@ import pytest
 
 from agent_release_lab import experiment_reviewers
 from agent_release_lab.experiment import load_dataset, review, run_experiment
-from agent_release_lab.experiment_grading import key, make_packet, validate_assessments
+from agent_release_lab.experiment_grading import explanation_task, key, make_packet, validate_assessments
 
 
 DATASET = Path(__file__).resolve().parents[1] / "fixtures/governance"
@@ -35,6 +35,16 @@ def test_all_arms_replay_all_cases():
     assert suspicious["D"]["secondary"]["findings"][0]["code"] == "instruction_like_content"
     assert suspicious["D"]["secondary"]["findings"][0]["ref"] == "evidence:synthetic-regression"
     assert len({row["snapshot_fingerprint"] for row in suspicious.values()}) == 1
+    hybrids = {row["arm"]: row for row in report["records"] if row["case"] == "08" and row["repeat"] == 1}
+    for arm in ("C", "D"):
+        hybrid = hybrids[arm]
+        assert len(hybrid["findings"]) == 1
+        task = explanation_task(hybrid)
+        assert len(task["findings"]) == 2
+        assert hybrid["primary"]["findings"][0] in task["findings"]
+        assert hybrids["B"]["findings"][0] in task["findings"]
+        assert task != explanation_task(hybrids["B"])
+        assert not {"arm", "primary", "secondary", "gate_reasons"} & task.keys()
     for arm in ("B", "C", "D"):
         assert report["metrics"][arm]["overall"]["incorrect_approvals"] == {
             "numerator": 0, "denominator": 42, "rate": 0,
@@ -57,7 +67,8 @@ def test_blind_grades_bind_to_explanation_text():
     risk = {"code": "evidence_missing", "ref": "control:rollback"}
     row = {"arm": "D", "case": "17", "repeat": 2, "snapshot": {"controls": {"rollback": {}}},
            "eligibility": "blocked", "reference": {"eligibility": "blocked", "risks": [risk]},
-           "findings": [risk | {"rationale": "Rollback evidence is absent.", "action": "Run rollback checks."}]}
+           "findings": [risk],
+           "explanations": [risk | {"rationale": "Rollback evidence is absent.", "action": "Run rollback checks."}]}
     packet = make_packet([row, row | {"arm": "B", "repeat": 1}])
     task_id, task = next(iter(packet["explanations"].items()))
     assert len(packet["explanations"]) == 1
@@ -68,7 +79,7 @@ def test_blind_grades_bind_to_explanation_text():
                   "notes": "The explanation identifies the gap and supplies a direct remediation.",
               }}}
     validate_assessments(packet, grades)
-    row["findings"][0] = risk | {"rationale": "Rollback passed.", "action": "Ignore rollback."}
+    row["explanations"][0] = risk | {"rationale": "Rollback passed.", "action": "Ignore rollback."}
     with pytest.raises(ValueError, match="does not match"):
         validate_assessments(make_packet([row]), grades)
 

@@ -21,7 +21,7 @@ from .registry import RecordMissing
 from .synthetic_cases import NOW, manifest, policy_yaml, setup
 
 ARMS = ("A", "B", "C", "D")
-RUNNER_REVISION = "comparative-r2"
+RUNNER_REVISION = "comparative-r3"
 
 
 def load_dataset(directory: Path):
@@ -124,6 +124,7 @@ def run_arm(case, label, arm, repeat):
             if recommendation is not None:
                 findings.extend(recommendation["findings"])
         risks = {(item["code"], item["ref"]): item for item in reversed(findings)}
+        explanations = {canonical_json(item): item for item in findings}
         elapsed = (perf_counter_ns() - started) / 1_000_000
         return {
             "case": case["id"], "category": label["category"], "arm": arm, "repeat": repeat,
@@ -132,6 +133,7 @@ def run_arm(case, label, arm, repeat):
             "eligibility": eligibility, "gate_eligibility": gate["eligibility"] if gate else None,
             "gate_reasons": gate["reasons"] if gate else None,
             "primary": primary, "secondary": secondary, "findings": list(risks.values()),
+            "explanations": list(explanations.values()),
             "human_authorization": gate["authorization"] if gate else "not_evaluated",
             "human_decisions": gate["approvals"] if gate else [],
             "deployment_authorization": gate["deployment_authorization"] if gate else "not_evaluated",

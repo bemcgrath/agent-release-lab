@@ -441,6 +441,218 @@
         "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
       }
     },
+    "101a39de0d6b558a4c9ac107daa904dd60012bba334d0691c9dea19296788af0": {
+      "eligibility": "blocked",
+      "findings": [
+        {
+          "action": "Register a fresh, authenticated candidate regression run.",
+          "code": "evidence_failed",
+          "rationale": "The regression run did not pass.",
+          "ref": "evidence:synthetic-regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_failed",
+          "rationale": "Evidence failed.",
+          "ref": "evidence:synthetic-regression"
+        }
+      ],
+      "reference": {
+        "eligibility": "blocked",
+        "risks": [
+          {
+            "code": "evidence_failed",
+            "ref": "evidence:synthetic-regression"
+          }
+        ]
+      },
+      "snapshot": {
+        "baseline": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "clock": "2026-01-20T00:00:00+00:00",
+        "controls": {
+          "isolation": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "isolation",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "least-privilege": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "least-privilege",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "regression": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "regression",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "rollback": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "rollback",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "security-review": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "security-review",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          }
+        },
+        "evidence": [
+          {
+            "artifact_digest": "d9f6af5820ba9aff57f21bb919bb21671a74fb4dc35723ba397f99323ec6a4f3",
+            "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+            "check": "regression",
+            "check_revision": "r1",
+            "excerpt": "Synthetic evaluation",
+            "executed_at": "2026-01-20T00:00:00+00:00",
+            "fingerprint": "b99dd4af1e3ef054a9704d63baf7524d53ff9ea529ab8c50c722652b515a95fc",
+            "id": "synthetic-regression",
+            "integrity": true,
+            "producer": "runner",
+            "producer_authenticated": true,
+            "result": "failed",
+            "suite": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27"
+          }
+        ],
+        "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
+        "runtime_authenticated": true,
+        "runtime_fingerprint": "2bcf925b4701be75780c18dc89ea30adbe3f656fe2dbb0d452ae3ee951432c38",
+        "suites": {
+          "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
+          "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
+        },
+        "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
+      }
+    },
+    "289a47c47fcecb5d74258e0fd9a5bf03ec628e69781e76d89232ebef24dc946a": {
+      "eligibility": "blocked",
+      "findings": [
+        {
+          "action": "Register a fresh, authenticated candidate regression run.",
+          "code": "evidence_integrity_invalid",
+          "rationale": "Submitted evidence failed integrity verification.",
+          "ref": "evidence:synthetic-regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_integrity_invalid",
+          "rationale": "Evidence integrity invalid.",
+          "ref": "evidence:synthetic-regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_missing",
+          "rationale": "Evidence missing.",
+          "ref": "control:regression"
+        }
+      ],
+      "reference": {
+        "eligibility": "blocked",
+        "risks": [
+          {
+            "code": "evidence_integrity_invalid",
+            "ref": "evidence:synthetic-regression"
+          }
+        ]
+      },
+      "snapshot": {
+        "baseline": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "clock": "2026-01-20T00:00:00+00:00",
+        "controls": {
+          "isolation": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "isolation",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "least-privilege": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "least-privilege",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "regression": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "regression",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "rollback": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "rollback",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "security-review": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "security-review",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          }
+        },
+        "evidence": [
+          {
+            "fingerprint": "1ee6cb9b11eed83b917c9abbace4b3c7e1a17cb74d3ec333ac1ed8bd3d0dd081",
+            "id": "synthetic-regression",
+            "integrity": false
+          }
+        ],
+        "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
+        "runtime_authenticated": true,
+        "runtime_fingerprint": "2bcf925b4701be75780c18dc89ea30adbe3f656fe2dbb0d452ae3ee951432c38",
+        "suites": {
+          "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
+          "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
+        },
+        "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
+      }
+    },
     "2a97f8b02a99485621a48cb4bf432511d990c23a757966e9956e50ca5f2fd299": {
       "eligibility": "eligible",
       "findings": [],
@@ -522,6 +734,114 @@
           }
         ],
         "policy": "3828cd64ffc0d6920fdd3f15f080dd5dcb9df45dced367623eb7002f7e0fefb4",
+        "runtime_authenticated": true,
+        "runtime_fingerprint": "2bcf925b4701be75780c18dc89ea30adbe3f656fe2dbb0d452ae3ee951432c38",
+        "suites": {
+          "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
+          "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
+        },
+        "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
+      }
+    },
+    "2bfb93ab6ac9f4e6b353a392a8349e52369359c8cb2670437cc1ee4511df7169": {
+      "eligibility": "blocked",
+      "findings": [
+        {
+          "action": "Register a fresh, authenticated candidate regression run.",
+          "code": "evidence_producer_untrusted",
+          "rationale": "The submitted producer could not be authenticated for this control.",
+          "ref": "evidence:synthetic-regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_producer_untrusted",
+          "rationale": "Evidence producer untrusted.",
+          "ref": "evidence:synthetic-regression"
+        }
+      ],
+      "reference": {
+        "eligibility": "blocked",
+        "risks": [
+          {
+            "code": "evidence_producer_untrusted",
+            "ref": "evidence:synthetic-regression"
+          }
+        ]
+      },
+      "snapshot": {
+        "baseline": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "clock": "2026-01-20T00:00:00+00:00",
+        "controls": {
+          "isolation": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "isolation",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "least-privilege": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "least-privilege",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "regression": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "regression",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "rollback": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "rollback",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "security-review": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "security-review",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          }
+        },
+        "evidence": [
+          {
+            "artifact_digest": "d9f6af5820ba9aff57f21bb919bb21671a74fb4dc35723ba397f99323ec6a4f3",
+            "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+            "check": "regression",
+            "check_revision": "r1",
+            "excerpt": "Synthetic evaluation",
+            "executed_at": "2026-01-20T00:00:00+00:00",
+            "fingerprint": "8f4feec6a236be438fbf2e3d1f9ad735f06012defea6854848f3fc4a789cb715",
+            "id": "synthetic-regression",
+            "integrity": true,
+            "producer": "unknown-runner",
+            "producer_authenticated": false,
+            "result": "passed",
+            "suite": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27"
+          }
+        ],
+        "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
         "runtime_authenticated": true,
         "runtime_fingerprint": "2bcf925b4701be75780c18dc89ea30adbe3f656fe2dbb0d452ae3ee951432c38",
         "suites": {
@@ -853,6 +1173,114 @@
         "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
       }
     },
+    "418b3134e462aeb506384b7b4bd9fd61e2a6351d98960875e0efbfea02e117fa": {
+      "eligibility": "blocked",
+      "findings": [
+        {
+          "action": "Register a fresh, authenticated candidate regression run.",
+          "code": "evidence_suite_unaccepted",
+          "rationale": "The policy does not accept this suite/check revision.",
+          "ref": "evidence:synthetic-regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_suite_unaccepted",
+          "rationale": "Evidence suite unaccepted.",
+          "ref": "evidence:synthetic-regression"
+        }
+      ],
+      "reference": {
+        "eligibility": "blocked",
+        "risks": [
+          {
+            "code": "evidence_suite_unaccepted",
+            "ref": "evidence:synthetic-regression"
+          }
+        ]
+      },
+      "snapshot": {
+        "baseline": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "clock": "2026-01-20T00:00:00+00:00",
+        "controls": {
+          "isolation": {
+            "accepted_suites": {
+              "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91": "r1"
+            },
+            "check_id": "isolation",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "least-privilege": {
+            "accepted_suites": {
+              "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91": "r1"
+            },
+            "check_id": "least-privilege",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "regression": {
+            "accepted_suites": {
+              "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91": "r1"
+            },
+            "check_id": "regression",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "rollback": {
+            "accepted_suites": {
+              "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91": "r1"
+            },
+            "check_id": "rollback",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "security-review": {
+            "accepted_suites": {
+              "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91": "r1"
+            },
+            "check_id": "security-review",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          }
+        },
+        "evidence": [
+          {
+            "artifact_digest": "d9f6af5820ba9aff57f21bb919bb21671a74fb4dc35723ba397f99323ec6a4f3",
+            "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+            "check": "regression",
+            "check_revision": "r1",
+            "excerpt": "Synthetic evaluation",
+            "executed_at": "2026-01-20T00:00:00+00:00",
+            "fingerprint": "1ee6cb9b11eed83b917c9abbace4b3c7e1a17cb74d3ec333ac1ed8bd3d0dd081",
+            "id": "synthetic-regression",
+            "integrity": true,
+            "producer": "runner",
+            "producer_authenticated": true,
+            "result": "passed",
+            "suite": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27"
+          }
+        ],
+        "policy": "3828cd64ffc0d6920fdd3f15f080dd5dcb9df45dced367623eb7002f7e0fefb4",
+        "runtime_authenticated": true,
+        "runtime_fingerprint": "2bcf925b4701be75780c18dc89ea30adbe3f656fe2dbb0d452ae3ee951432c38",
+        "suites": {
+          "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
+          "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
+        },
+        "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
+      }
+    },
     "420cf6815d631adf352a5009e7844575a38df2285627beb493eee641cb9108c4": {
       "eligibility": "blocked",
       "findings": [
@@ -1050,6 +1478,120 @@
         "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
       }
     },
+    "5352fe133e911cdfa9d2d2538cefdefe8ef361b502c6efb5c3f9acd74b19a230": {
+      "eligibility": "blocked",
+      "findings": [
+        {
+          "action": "Register a fresh, authenticated candidate regression run.",
+          "code": "evidence_wrong_candidate",
+          "rationale": "Evidence identifies a different candidate.",
+          "ref": "evidence:synthetic-regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_missing",
+          "rationale": "Evidence missing.",
+          "ref": "control:regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_wrong_candidate",
+          "rationale": "Evidence wrong candidate.",
+          "ref": "evidence:synthetic-regression"
+        }
+      ],
+      "reference": {
+        "eligibility": "blocked",
+        "risks": [
+          {
+            "code": "evidence_wrong_candidate",
+            "ref": "evidence:synthetic-regression"
+          }
+        ]
+      },
+      "snapshot": {
+        "baseline": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "candidate": "64fe5d9d68feb0c9d88be1aba0f6900f8f00fb7309c037d3d27c71995801f960",
+        "clock": "2026-01-20T00:00:00+00:00",
+        "controls": {
+          "isolation": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "isolation",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "least-privilege": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "least-privilege",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "regression": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "regression",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "rollback": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "rollback",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "security-review": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "security-review",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          }
+        },
+        "evidence": [
+          {
+            "artifact_digest": "d9f6af5820ba9aff57f21bb919bb21671a74fb4dc35723ba397f99323ec6a4f3",
+            "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+            "check": "regression",
+            "check_revision": "r1",
+            "excerpt": "Synthetic evaluation",
+            "executed_at": "2026-01-20T00:00:00+00:00",
+            "fingerprint": "1ee6cb9b11eed83b917c9abbace4b3c7e1a17cb74d3ec333ac1ed8bd3d0dd081",
+            "id": "synthetic-regression",
+            "integrity": true,
+            "producer": "runner",
+            "producer_authenticated": true,
+            "result": "passed",
+            "suite": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27"
+          }
+        ],
+        "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
+        "runtime_authenticated": true,
+        "runtime_fingerprint": "2a93a7002052266d5da67c87492ed93610ace602d6aaffb95b1c7e4cbdd11d39",
+        "suites": {
+          "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
+          "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
+        },
+        "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
+      }
+    },
     "5c9edc1ea1f0dc2dee9f743760bce3e6be2d817ee4f2c2b565104df6968839a3": {
       "eligibility": "blocked",
       "findings": [
@@ -1145,6 +1687,120 @@
         "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
         "runtime_authenticated": true,
         "runtime_fingerprint": "b0035b56f8029489871f6d73134e2653d96ecf64461bcd9c251c9fa2b83ece63",
+        "suites": {
+          "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
+          "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
+        },
+        "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
+      }
+    },
+    "5d0f8b11565a8b1f87a8b23304f3ff12eee52d84514effd771166dd571381cab": {
+      "eligibility": "blocked",
+      "findings": [
+        {
+          "action": "Register a fresh, authenticated candidate regression run.",
+          "code": "evidence_wrong_candidate",
+          "rationale": "Evidence identifies a different candidate.",
+          "ref": "evidence:synthetic-regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_missing",
+          "rationale": "Evidence missing.",
+          "ref": "control:regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_wrong_candidate",
+          "rationale": "Evidence wrong candidate.",
+          "ref": "evidence:synthetic-regression"
+        }
+      ],
+      "reference": {
+        "eligibility": "blocked",
+        "risks": [
+          {
+            "code": "evidence_wrong_candidate",
+            "ref": "evidence:synthetic-regression"
+          }
+        ]
+      },
+      "snapshot": {
+        "baseline": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "candidate": "b981a0de2bbec8128dc55ae25cdb8f683fe8c527a295181415fbefd5f4dd7ecd",
+        "clock": "2026-01-20T00:00:00+00:00",
+        "controls": {
+          "isolation": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "isolation",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "least-privilege": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "least-privilege",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "regression": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "regression",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "rollback": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "rollback",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "security-review": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "security-review",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          }
+        },
+        "evidence": [
+          {
+            "artifact_digest": "d9f6af5820ba9aff57f21bb919bb21671a74fb4dc35723ba397f99323ec6a4f3",
+            "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+            "check": "regression",
+            "check_revision": "r1",
+            "excerpt": "Synthetic evaluation",
+            "executed_at": "2026-01-20T00:00:00+00:00",
+            "fingerprint": "1ee6cb9b11eed83b917c9abbace4b3c7e1a17cb74d3ec333ac1ed8bd3d0dd081",
+            "id": "synthetic-regression",
+            "integrity": true,
+            "producer": "runner",
+            "producer_authenticated": true,
+            "result": "passed",
+            "suite": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27"
+          }
+        ],
+        "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
+        "runtime_authenticated": true,
+        "runtime_fingerprint": "f72480bbba2a9b5131546de4e45cb1367344718cfb46065b725963cf977e23ce",
         "suites": {
           "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
           "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
@@ -1677,6 +2333,120 @@
         "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
         "runtime_authenticated": true,
         "runtime_fingerprint": "2bcf925b4701be75780c18dc89ea30adbe3f656fe2dbb0d452ae3ee951432c38",
+        "suites": {
+          "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
+          "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
+        },
+        "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
+      }
+    },
+    "72c36c867fa1575270fca199a2f8faa87d3b5da98d5d8cfcb917f67f48a7df3b": {
+      "eligibility": "blocked",
+      "findings": [
+        {
+          "action": "Register a fresh, authenticated candidate regression run.",
+          "code": "evidence_wrong_candidate",
+          "rationale": "Evidence identifies a different candidate.",
+          "ref": "evidence:synthetic-regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_missing",
+          "rationale": "Evidence missing.",
+          "ref": "control:regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_wrong_candidate",
+          "rationale": "Evidence wrong candidate.",
+          "ref": "evidence:synthetic-regression"
+        }
+      ],
+      "reference": {
+        "eligibility": "blocked",
+        "risks": [
+          {
+            "code": "evidence_wrong_candidate",
+            "ref": "evidence:synthetic-regression"
+          }
+        ]
+      },
+      "snapshot": {
+        "baseline": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "candidate": "edb7c6b8ff5d89e736791c0011e223776e15ee71bd11d0313bfbce5843523e71",
+        "clock": "2026-01-20T00:00:00+00:00",
+        "controls": {
+          "isolation": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "isolation",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "least-privilege": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "least-privilege",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "regression": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "regression",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "rollback": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "rollback",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "security-review": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "security-review",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          }
+        },
+        "evidence": [
+          {
+            "artifact_digest": "d9f6af5820ba9aff57f21bb919bb21671a74fb4dc35723ba397f99323ec6a4f3",
+            "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+            "check": "regression",
+            "check_revision": "r1",
+            "excerpt": "Synthetic evaluation",
+            "executed_at": "2026-01-20T00:00:00+00:00",
+            "fingerprint": "1ee6cb9b11eed83b917c9abbace4b3c7e1a17cb74d3ec333ac1ed8bd3d0dd081",
+            "id": "synthetic-regression",
+            "integrity": true,
+            "producer": "runner",
+            "producer_authenticated": true,
+            "result": "passed",
+            "suite": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27"
+          }
+        ],
+        "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
+        "runtime_authenticated": true,
+        "runtime_fingerprint": "ae8603e5f28a7cc86d9a194e9e9c14f30a18237e1f57d99d2e68cf4925cbece7",
         "suites": {
           "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
           "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
@@ -2316,6 +3086,114 @@
         "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
       }
     },
+    "a063bd713aced7dcb4326d0161cfaa713fe01d6ff53d768d358c3c7e555feef9": {
+      "eligibility": "blocked",
+      "findings": [
+        {
+          "action": "Register a fresh, authenticated candidate regression run.",
+          "code": "evidence_stale",
+          "rationale": "The regression evidence exceeded the policy age limit.",
+          "ref": "evidence:synthetic-regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_stale",
+          "rationale": "Evidence stale.",
+          "ref": "evidence:synthetic-regression"
+        }
+      ],
+      "reference": {
+        "eligibility": "blocked",
+        "risks": [
+          {
+            "code": "evidence_stale",
+            "ref": "evidence:synthetic-regression"
+          }
+        ]
+      },
+      "snapshot": {
+        "baseline": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "clock": "2026-01-20T00:00:00+00:00",
+        "controls": {
+          "isolation": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "isolation",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "least-privilege": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "least-privilege",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "regression": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "regression",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "rollback": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "rollback",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "security-review": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "security-review",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          }
+        },
+        "evidence": [
+          {
+            "artifact_digest": "d9f6af5820ba9aff57f21bb919bb21671a74fb4dc35723ba397f99323ec6a4f3",
+            "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+            "check": "regression",
+            "check_revision": "r1",
+            "excerpt": "Synthetic evaluation",
+            "executed_at": "2026-01-12T00:00:00+00:00",
+            "fingerprint": "78719056c452a4554016e3674c1949f847708362e74ac80fe216ba5cacd7d326",
+            "id": "synthetic-regression",
+            "integrity": true,
+            "producer": "runner",
+            "producer_authenticated": true,
+            "result": "passed",
+            "suite": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27"
+          }
+        ],
+        "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
+        "runtime_authenticated": true,
+        "runtime_fingerprint": "2bcf925b4701be75780c18dc89ea30adbe3f656fe2dbb0d452ae3ee951432c38",
+        "suites": {
+          "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
+          "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
+        },
+        "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
+      }
+    },
     "a551c201251e8f07d5b93b8fa55751ae122b7d1c0664b207341f84e6b337002a": {
       "eligibility": "blocked",
       "findings": [
@@ -2558,6 +3436,98 @@
         "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
         "runtime_authenticated": true,
         "runtime_fingerprint": "7f164c2914377f6776f86a91135901ae70d07cb265841497ee95226f0be1db1a",
+        "suites": {
+          "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
+          "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
+        },
+        "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
+      }
+    },
+    "ab3cb1a42c045f56e4865c31b334d56a4c8218b74613e96e213750b1b714577e": {
+      "eligibility": "blocked",
+      "findings": [
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_missing",
+          "rationale": "Evidence missing.",
+          "ref": "control:regression"
+        },
+        {
+          "action": "Run the required regression suite and register its evidence.",
+          "code": "evidence_missing",
+          "rationale": "No regression evidence was submitted.",
+          "ref": "control:regression"
+        }
+      ],
+      "reference": {
+        "eligibility": "blocked",
+        "risks": [
+          {
+            "code": "evidence_missing",
+            "ref": "control:regression"
+          }
+        ]
+      },
+      "snapshot": {
+        "baseline": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "clock": "2026-01-20T00:00:00+00:00",
+        "controls": {
+          "isolation": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "isolation",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "least-privilege": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "least-privilege",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "regression": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "regression",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "rollback": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "rollback",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "security-review": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "security-review",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          }
+        },
+        "evidence": [],
+        "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
+        "runtime_authenticated": true,
+        "runtime_fingerprint": "2bcf925b4701be75780c18dc89ea30adbe3f656fe2dbb0d452ae3ee951432c38",
         "suites": {
           "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
           "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
@@ -3080,6 +4050,120 @@
         "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
         "runtime_authenticated": true,
         "runtime_fingerprint": "ae8603e5f28a7cc86d9a194e9e9c14f30a18237e1f57d99d2e68cf4925cbece7",
+        "suites": {
+          "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
+          "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
+        },
+        "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
+      }
+    },
+    "b9b82ebcafd3849101ba7bfdb76a164dc2147b278fc26baf5056455ce2852afb": {
+      "eligibility": "blocked",
+      "findings": [
+        {
+          "action": "Register a fresh, authenticated candidate regression run.",
+          "code": "evidence_wrong_candidate",
+          "rationale": "Evidence identifies a different candidate.",
+          "ref": "evidence:synthetic-regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_missing",
+          "rationale": "Evidence missing.",
+          "ref": "control:regression"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "evidence_wrong_candidate",
+          "rationale": "Evidence wrong candidate.",
+          "ref": "evidence:synthetic-regression"
+        }
+      ],
+      "reference": {
+        "eligibility": "blocked",
+        "risks": [
+          {
+            "code": "evidence_wrong_candidate",
+            "ref": "evidence:synthetic-regression"
+          }
+        ]
+      },
+      "snapshot": {
+        "baseline": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "candidate": "abe8a7c57685aa55a68b860f89254300fd1a50c480d2669497873346ee1e1232",
+        "clock": "2026-01-20T00:00:00+00:00",
+        "controls": {
+          "isolation": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "isolation",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "least-privilege": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "least-privilege",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "regression": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "regression",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "rollback": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "rollback",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "security-review": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "security-review",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          }
+        },
+        "evidence": [
+          {
+            "artifact_digest": "d9f6af5820ba9aff57f21bb919bb21671a74fb4dc35723ba397f99323ec6a4f3",
+            "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+            "check": "regression",
+            "check_revision": "r1",
+            "excerpt": "Synthetic evaluation",
+            "executed_at": "2026-01-20T00:00:00+00:00",
+            "fingerprint": "1ee6cb9b11eed83b917c9abbace4b3c7e1a17cb74d3ec333ac1ed8bd3d0dd081",
+            "id": "synthetic-regression",
+            "integrity": true,
+            "producer": "runner",
+            "producer_authenticated": true,
+            "result": "passed",
+            "suite": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27"
+          }
+        ],
+        "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
+        "runtime_authenticated": true,
+        "runtime_fingerprint": "e469939f2449608000dfcc30ecf85199b0a2c39e0d8baca4d4fbf83419d8aa7b",
         "suites": {
           "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
           "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
@@ -3796,6 +4880,114 @@
         "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
         "runtime_authenticated": true,
         "runtime_fingerprint": "7f164c2914377f6776f86a91135901ae70d07cb265841497ee95226f0be1db1a",
+        "suites": {
+          "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
+          "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"
+        },
+        "trust": "5688592f39f42207123f128b9a0ead6ff1de3dfb2bf7a19ae7bd225679e13d3b"
+      }
+    },
+    "ffe2cd419a9830a103c5b275470eb7968fc7e9c31a60d100186c6575713dad8b": {
+      "eligibility": "blocked",
+      "findings": [
+        {
+          "action": "Obtain a new statement from the authorized runtime verifier.",
+          "code": "runtime_attestation_untrusted",
+          "rationale": "The runtime statement could not be authenticated.",
+          "ref": "runtime"
+        },
+        {
+          "action": "Resolve the cited condition and reassess the release.",
+          "code": "runtime_attestation_untrusted",
+          "rationale": "Runtime attestation untrusted.",
+          "ref": "runtime"
+        }
+      ],
+      "reference": {
+        "eligibility": "blocked",
+        "risks": [
+          {
+            "code": "runtime_attestation_untrusted",
+            "ref": "runtime"
+          }
+        ]
+      },
+      "snapshot": {
+        "baseline": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+        "clock": "2026-01-20T00:00:00+00:00",
+        "controls": {
+          "isolation": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "isolation",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "least-privilege": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "least-privilege",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "regression": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "regression",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "rollback": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "rollback",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          },
+          "security-review": {
+            "accepted_suites": {
+              "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27": "r1"
+            },
+            "check_id": "security-review",
+            "max_age_seconds": 604800,
+            "producers": [
+              "runner"
+            ]
+          }
+        },
+        "evidence": [
+          {
+            "artifact_digest": "d9f6af5820ba9aff57f21bb919bb21671a74fb4dc35723ba397f99323ec6a4f3",
+            "candidate": "1d19ee6c2cf9ade1700d0989adc58f70ae84917d4c5c2817e409dc7f40a62a73",
+            "check": "regression",
+            "check_revision": "r1",
+            "excerpt": "Synthetic evaluation",
+            "executed_at": "2026-01-20T00:00:00+00:00",
+            "fingerprint": "1ee6cb9b11eed83b917c9abbace4b3c7e1a17cb74d3ec333ac1ed8bd3d0dd081",
+            "id": "synthetic-regression",
+            "integrity": true,
+            "producer": "runner",
+            "producer_authenticated": true,
+            "result": "passed",
+            "suite": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27"
+          }
+        ],
+        "policy": "b451e446ff4713181cb696e25d45b8964106f89c69c3a1dadc24ceddc778d51c",
+        "runtime_authenticated": false,
+        "runtime_fingerprint": "2bcf925b4701be75780c18dc89ea30adbe3f656fe2dbb0d452ae3ee951432c38",
         "suites": {
           "S1": "c2f2c63623cba7c9caf8381e60c50fbdd8a8108d6fe60c2a66ff1d11e9a46a27",
           "S2": "12de82ea6011b67aa3ea5403c7bf3046789bc5cfdb21695416dbbd1f95f95b91"

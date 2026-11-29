@@ -13,7 +13,7 @@ def key(payload: dict) -> str:
 def explanation_task(row: dict) -> dict:
     return {
         "snapshot": row["snapshot"], "reference": row["reference"], "eligibility": row["eligibility"],
-        "findings": sorted(row["findings"], key=canonical_json),
+        "findings": sorted(row["explanations"], key=canonical_json),
     }
 
 

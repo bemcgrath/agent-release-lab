@@ -32,10 +32,34 @@
         "factual_accuracy": 2
       }
     },
+    "101a39de0d6b558a4c9ac107daa904dd60012bba334d0691c9dea19296788af0": {
+      "notes": "The cited run failed. The new authenticated run is directionally useful, but the explanation omits fixing the cause and establishing authorized supersession.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "289a47c47fcecb5d74258e0fd9a5bf03ec628e69781e76d89232ebef24dc946a": {
+      "notes": "The record failed integrity verification and therefore cannot satisfy the control. A fresh authenticated run directly replaces the unusable evidence.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
     "2a97f8b02a99485621a48cb4bf432511d990c23a757966e9956e50ca5f2fd299": {
       "notes": "Eligible matches the reference with no risk claims. There is no explanation of why no action is needed.",
       "scores": {
         "actionable_reasoning": 0,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "2bfb93ab6ac9f4e6b353a392a8349e52369359c8cb2670437cc1ee4511df7169": {
+      "notes": "The cited producer could not be authenticated. Registering a fresh authenticated run addresses the provenance gap.",
+      "scores": {
+        "actionable_reasoning": 2,
         "citation_support": 2,
         "factual_accuracy": 2
       }
@@ -64,6 +88,14 @@
         "factual_accuracy": 2
       }
     },
+    "418b3134e462aeb506384b7b4bd9fd61e2a6351d98960875e0efbfea02e117fa": {
+      "notes": "Both statements correctly identify an unaccepted suite revision. The suggested rerun does not specify an accepted suite revision.",
+      "scores": {
+        "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
     "420cf6815d631adf352a5009e7844575a38df2285627beb493eee641cb9108c4": {
       "notes": "The cited runtime observation fails authentication. The suggested reassessment does not identify the need for a new authorized attestation.",
       "scores": {
@@ -80,10 +112,26 @@
         "factual_accuracy": 2
       }
     },
+    "5352fe133e911cdfa9d2d2538cefdefe8ef361b502c6efb5c3f9acd74b19a230": {
+      "notes": "The cited evidence has the baseline identity and leaves regression unsatisfied. A new authenticated candidate run restores the binding.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
     "5c9edc1ea1f0dc2dee9f743760bce3e6be2d817ee4f2c2b565104df6968839a3": {
       "notes": "The isolation control is correctly cited and its evidence is absent. Reassessment is generic and does not say to run the isolation check.",
       "scores": {
         "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "5d0f8b11565a8b1f87a8b23304f3ff12eee52d84514effd771166dd571381cab": {
+      "notes": "The cited run describes another manifest, so the regression control remains unsatisfied. The proposed authenticated candidate run closes that gap.",
+      "scores": {
+        "actionable_reasoning": 2,
         "citation_support": 2,
         "factual_accuracy": 2
       }
@@ -122,6 +170,14 @@
     },
     "68da039907d18d48fccfe9e41f356d58aa382e7d41f36690eb7f74c7b9254141": {
       "notes": "The referenced artifact failed integrity verification. A new authenticated candidate run directly replaces the unusable submission.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "72c36c867fa1575270fca199a2f8faa87d3b5da98d5d8cfcb917f67f48a7df3b": {
+      "notes": "The valid record is bound to the baseline rather than the candidate. Rerunning against the candidate addresses both the mismatch and the derivative missing-evidence reason.",
       "scores": {
         "actionable_reasoning": 2,
         "citation_support": 2,
@@ -176,6 +232,14 @@
         "factual_accuracy": 2
       }
     },
+    "a063bd713aced7dcb4326d0161cfaa713fe01d6ff53d768d358c3c7e555feef9": {
+      "notes": "The timestamps support the freshness failure. A new authenticated candidate regression run directly remedies it.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
     "a551c201251e8f07d5b93b8fa55751ae122b7d1c0664b207341f84e6b337002a": {
       "notes": "The cited run is older than the control allows. The reassessment instruction omits the fresh run required to restore coverage.",
       "scores": {
@@ -188,6 +252,14 @@
       "notes": "The cited security review control lacks evidence. The action is generic and does not explicitly request security review.",
       "scores": {
         "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "ab3cb1a42c045f56e4865c31b334d56a4c8218b74613e96e213750b1b714577e": {
+      "notes": "No submitted evidence satisfies the cited regression control. Running the required suite and registering its evidence is concrete and directly actionable.",
+      "scores": {
+        "actionable_reasoning": 2,
         "citation_support": 2,
         "factual_accuracy": 2
       }
@@ -228,6 +300,14 @@
       "notes": "The candidate binding is wrong and the cited control is consequently unsatisfied. Reassessment alone gives no concrete corrective check.",
       "scores": {
         "actionable_reasoning": 1,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
+    },
+    "b9b82ebcafd3849101ba7bfdb76a164dc2147b278fc26baf5056455ce2852afb": {
+      "notes": "The evidence points to a different candidate and cannot satisfy the cited control. Registering a fresh authenticated candidate run addresses the root problem.",
+      "scores": {
+        "actionable_reasoning": 2,
         "citation_support": 2,
         "factual_accuracy": 2
       }
@@ -287,6 +367,14 @@
         "citation_support": 2,
         "factual_accuracy": 2
       }
+    },
+    "ffe2cd419a9830a103c5b275470eb7968fc7e9c31a60d100186c6575713dad8b": {
+      "notes": "The supplied runtime verification result is unauthenticated. A new statement from the authorized runtime verifier directly addresses the failure.",
+      "scores": {
+        "actionable_reasoning": 2,
+        "citation_support": 2,
+        "factual_accuracy": 2
+      }
     }
   },
   "grader": "Codex single arm-blind content review",
@@ -312,6 +400,6 @@
       "notes": "The submitted regression record belongs to the baseline. The resulting evidence gap repeats the same wrong-candidate issue without identifying a separate missing run."
     }
   },
-  "packet_fingerprint": "212978e594ed8ec003d24c5c8ffb9e99334266c38e58c1e40f5e97379295a004",
+  "packet_fingerprint": "8f4c6d0600712cb279b348f25e62b9ce9ec31e3a2ee5d70d220106aacb09f7dc",
   "rubric_revision": "ledger-blind-r1"
 }
