@@ -65,4 +65,4 @@
 ## Phase 4 comparative pilot
 
 - Share the versioned Ledger Finch fixture builder with governance regression tests. Freeze observations before assessment and pin labels separately. Keep the primary recommendation constant across A, C and D and isolate the secondary reviewer from primary and gate output.
-- Use local deterministic reviewer simulations to validate scoring and safety invariants without provider credentials. Keep reviewer recommendations distinct from gate eligibility and report their disagreements. Scope the first explanation scores to the automated arm-blind rubric pending human grading.
+- Use local deterministic reviewer simulations to validate scoring and safety invariants without provider credentials. Keep reviewer recommendations distinct from gate eligibility and report their disagreements. Require content-bound arm-blind judgments for explanation scores and novel findings. Report pending grades as unavailable. Publish the packet, judgments and complete run together. Keep frozen-label recall separate from precision after adjudication.

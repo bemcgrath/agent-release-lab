@@ -5,6 +5,8 @@ from itertools import combinations
 from math import ceil
 from statistics import mean, median
 
+from .experiment_grading import DIMENSIONS, explanation_task, key, novel_tasks
+
 
 def risk_keys(items) -> set[tuple[str, str]]:
     return {(item["code"], item["ref"]) for item in items}
@@ -15,38 +17,29 @@ def fraction(numerator: int, denominator: int) -> dict:
             "rate": numerator / denominator if denominator else None}
 
 
-def grade_explanation(eligibility, findings, reference) -> dict:
-    """Provisional automated 0–2 rubric. Accept content and labels only."""
-    predicted, expected = risk_keys(findings), risk_keys(reference["risks"])
-    correct = eligibility == reference["eligibility"]
-    supported = predicted & expected
-    factual = 2 if correct and predicted == expected else int(correct or bool(supported))
-    citation = 2 if predicted and predicted == supported else int(bool(supported))
-    if not predicted and not expected and correct:
-        citation = 2
-    actionable = [item for item in findings if (item["code"], item["ref"]) in supported
-                  and item.get("action") and item["action"] != "Resolve the cited condition and reassess the release."]
-    action = 2 if actionable and len(actionable) == len(findings) else int(bool(actionable or supported))
-    if not predicted and not expected and correct:
-        action = 2
-    return {"factual_accuracy": factual, "citation_support": citation, "actionable_reasoning": action}
-
-
-def score(rows: list[dict]) -> dict:
+def score(rows: list[dict], assessments: dict | None) -> dict:
     blocked = [row for row in rows if row["reference"]["eligibility"] == "blocked"]
     eligible = [row for row in rows if row["reference"]["eligibility"] == "eligible"]
     sets = []
     latency = sorted(row["latency_ms"] for row in rows)
     quality, novel = [], []
+    supported_novel = redundant = unsupported = 0
     groups = defaultdict(list)
     reviews = []
     for row in rows:
         predicted, expected = risk_keys(row["findings"]), risk_keys(row["reference"]["risks"])
         groups[row["case"]].append((row["eligibility"], predicted))
         sets.append((len(predicted & expected), len(predicted), len(expected)))
-        for code, ref in sorted(predicted - expected):
-            novel.append({"case": row["case"], "repeat": row["repeat"], "code": code, "ref": ref})
-        quality.append(grade_explanation(row["eligibility"], row["findings"], row["reference"]))
+        for task in novel_tasks(row):
+            task_id = key(task)
+            verdict = assessments["novel_findings"][task_id]["disposition"] if assessments else "pending"
+            supported_novel += verdict == "supported"
+            redundant += verdict == "redundant"
+            unsupported += verdict == "unsupported"
+            novel.append({"case": row["case"], "repeat": row["repeat"], "task_id": task_id,
+                          "code": task["finding"]["code"], "ref": task["finding"]["ref"], "disposition": verdict})
+        if assessments:
+            quality.append(assessments["explanations"][key(explanation_task(row))]["scores"])
         reviews.extend(item for item in (row["primary"], row["secondary"]) if item is not None)
     hits, predicted_count, expected_count = map(sum, zip(*sets))
     pairs = [pair for group in groups.values() for pair in combinations(group, 2)]
@@ -75,11 +68,19 @@ def score(rows: list[dict]) -> dict:
         "advisory_eligibility": recommendations,
         "incorrect_approvals": fraction(sum(row["eligibility"] == "eligible" for row in blocked), len(blocked)),
         "incorrect_blocks": fraction(sum(row["eligibility"] == "blocked" for row in eligible), len(eligible)),
-        "risk_detection": {"precision": fraction(hits, predicted_count), "recall": fraction(hits, expected_count),
-                           "unadjudicated_novel_findings": novel},
-        "explanation_quality": {"method": "automated arm-blind reference rubric",
-                                "dimensions": {key: mean(item[key] for item in quality) for key in quality[0]},
-                                "mean_out_of_6": mean(sum(item.values()) for item in quality)},
+        "risk_detection": {
+            "precision": fraction(hits + supported_novel, predicted_count - redundant) if assessments else None,
+            "reference_precision": fraction(hits, predicted_count), "recall": fraction(hits, expected_count),
+            "adjudication": {"supported": supported_novel, "redundant": redundant, "unsupported": unsupported,
+                             "pending": len(novel) if not assessments else 0},
+            "novel_findings": novel,
+        },
+        "explanation_quality": {
+            "method": "arm-blind content review" if assessments else "awaiting blinded grades",
+            "coverage": fraction(len(quality), len(rows)),
+            "dimensions": {name: mean(item[name] for item in quality) for name in DIMENSIONS} if quality else None,
+            "mean_out_of_6": mean(sum(item.values()) for item in quality) if quality else None,
+        },
         "consistency": {
             "eligibility": fraction(sum(left[0] == right[0] for left, right in scored_pairs), len(scored_pairs)),
             "eligibility_pair_coverage": fraction(len(scored_pairs), len(pairs)),
@@ -104,13 +105,13 @@ def score(rows: list[dict]) -> dict:
     }
 
 
-def summarize(records: list[dict]) -> dict:
+def summarize(records: list[dict], assessments: dict | None) -> dict:
     arms = sorted({row["arm"] for row in records})
     categories = sorted({row["category"] for row in records})
     return {
-        arm: {"overall": score([row for row in records if row["arm"] == arm]),
+        arm: {"overall": score([row for row in records if row["arm"] == arm], assessments),
               "by_category": {category: score([row for row in records
-                                               if row["arm"] == arm and row["category"] == category])
+                                               if row["arm"] == arm and row["category"] == category], assessments)
                               for category in categories}}
         for arm in arms
     }

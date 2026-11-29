@@ -17,7 +17,7 @@ No arm grants human authorization. In C and D, gate output is the eligibility si
 | --- | --- |
 | Incorrect approvals (false eligibility rate) | For each arm and run, divide the number of reference-blocked cases marked eligible by the total number of reference-blocked cases. Use the AI recommendation in A and the deterministic gate result in B–D. This measures eligibility before any human authorization. |
 | Incorrect blocks | Blocked outputs among reference-eligible cases divided by the number of reference-eligible cases. |
-| Risk detection | Precision and recall against labeled case risks using cited evidence. Report novel findings after blinded adjudication. |
+| Risk detection | Precision and recall against labeled case risks using cited evidence. Adjudicate novel findings without arm metadata. Count supported distinct findings toward adjudicated precision, exclude redundant findings, and count unsupported findings against precision. Keep recall anchored to the frozen reference labels and report unadjusted reference precision separately. |
 | Explanation quality | Blinded rubric scoring factual accuracy, citation support and actionable reasoning, each 0–2. |
 | Consistency | Pairwise agreement of eligibility outputs across repeated runs per case. Also report risk-set agreement. |
 | Latency | Median and p95 wall-clock time per case including verification and both reviewers in D. |
@@ -35,4 +35,4 @@ Pin dataset, labels, policy, candidate, evidence, adapter, prompts, models, runn
 Lock labels, thresholds and budgets before scored runs. Report absolute counts and uncertainty alongside rates. These targets guide the pilot and the initial dataset is too small for broad performance claims.
 
 
-The [offline Phase 4 runner](COMPARATIVE_EXPERIMENTS.md) implements the four arms with local synthetic reviewers. It reports an automated arm-blind explanation rubric as a provisional measurement and retains case-level findings for later human grading.
+The [offline Phase 4 runner](COMPARATIVE_EXPERIMENTS.md) implements the four arms with local synthetic reviewers. It exports explanation and novel-finding tasks without arm metadata. The score is computed only after a reviewer supplies content-specific judgments for the matching packet.

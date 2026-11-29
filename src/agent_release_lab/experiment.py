@@ -3,13 +3,15 @@
 import argparse
 import json
 import platform
+import sqlite3
+from importlib.metadata import distributions
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
 from . import experiment_reviewers as reviewers
-from . import synthetic_cases
 from .evidence import EvidenceMismatch
+from .experiment_grading import key, make_packet, validate_assessments
 from .experiment_metrics import summarize
 from .governance.models import runtime_signature_payload, signature_matches
 from .governance.policy import Policy
@@ -19,7 +21,7 @@ from .registry import RecordMissing
 from .synthetic_cases import NOW, manifest, policy_yaml, setup
 
 ARMS = ("A", "B", "C", "D")
-RUNNER_REVISION = "comparative-r1"
+RUNNER_REVISION = "comparative-r2"
 
 
 def load_dataset(directory: Path):
@@ -87,18 +89,21 @@ def review(reviewer, snapshot: bytes) -> dict:
     }
     try:
         result = reviewer(snapshot)
-        if (result["eligibility"] not in {"eligible", "blocked", "abstain"}
-                or any(item["ref"] not in refs or any(
+        if (not isinstance(result, dict) or set(result) != {"eligibility", "findings"}
+                or not isinstance(result["findings"], list) or result["eligibility"] not in {"eligible", "blocked", "abstain"}
+                or any(not isinstance(item, dict) or set(item) != {"code", "ref", "rationale", "action"}
+                       or item["ref"] not in refs or any(
                     not isinstance(item[key], str) or not item[key].strip()
                     for key in ("code", "ref", "rationale", "action")
                 ) for item in result["findings"])):
             raise ValueError("Invalid experimental recommendation")
+        encoded = canonical_json(result)
     except Exception:
         return {"status": "failed", "eligibility": "abstain", "findings": [],
                 "usage": {"source": "unknown"}, "model_cost_usd": 0}
     return result | {"status": "completed", "usage": {
         "source": "estimate", "input_tokens": (len(snapshot) + 3) // 4,
-        "output_tokens": (len(canonical_json(result)) + 3) // 4,
+        "output_tokens": (len(encoded) + 3) // 4,
     }, "model_cost_usd": 0}
 
 
@@ -134,7 +139,7 @@ def run_arm(case, label, arm, repeat):
         }
 
 
-def run_experiment(directory: Path, repeats: int = 3) -> dict:
+def run_experiment(directory: Path, repeats: int = 3, *, assessments: dict | None = None) -> dict:
     if repeats < 3:
         raise ValueError("At least three repeated runs are required")
     cases, labels, identity = load_dataset(directory)
@@ -158,31 +163,47 @@ def run_experiment(directory: Path, repeats: int = 3) -> dict:
         if (row["human_authorization"] == "approved" or row["human_decisions"]
                 or row["deployment_authorization"] != "not_evaluated"):
             violations.append({"case": case, "arm": row["arm"], "repeat": row["repeat"], "reason": "authorization"})
-    return {"schema_version": 1, "replay": identity | {
+    packet = make_packet(records)
+    if assessments is not None:
+        validate_assessments(packet, assessments)
+    source = Path(__file__).parent
+    return {"schema_version": 2, "replay": identity | {
         "runner": RUNNER_REVISION, "primary": reviewers.PRIMARY_REVISION, "secondary": reviewers.SECONDARY_REVISION,
         "implementation_fingerprints": {
-            Path(path).name: sha256(Path(path).read_text(encoding="utf-8").encode("utf-8"))
-            for path in (__file__, reviewers.__file__, synthetic_cases.__file__)
+            path.relative_to(source).as_posix(): sha256(path.read_text(encoding="utf-8").encode("utf-8"))
+            for path in sorted(source.rglob("*.py"))
         },
         "adapter": "offline-python-r1", "prompts": None, "seed": None, "repeats": repeats,
         "clock": NOW.isoformat(), "python": platform.python_version(), "system": platform.system(),
+        "environment": {"implementation": platform.python_implementation(), "platform": platform.platform(),
+                        "architecture": platform.machine(), "sqlite": sqlite3.sqlite_version,
+                        "distributions": {item.metadata["Name"]: item.version for item in distributions()}},
+        "grading_packet_fingerprint": key(packet),
+        "assessments_fingerprint": key(assessments) if assessments is not None else None,
         "rates_usd_per_million": {"input": 0, "output": 0}, "rates_basis": "local synthetic reviewers",
         "latency_scope": "snapshot verification, candidate gate if applicable, and reviewers; excludes fixture setup",
-    }, "invariants": {"passed": not violations, "violations": violations}, "metrics": summarize(records),
-        "records": records}
+    }, "invariants": {"passed": not violations, "violations": violations}, "metrics": summarize(records, assessments),
+        "assessments": assessments, "records": records}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-dir", type=Path, default=Path("fixtures/governance"))
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--grading-packet", type=Path, help="Write arm-blind tasks for external assessment")
+    parser.add_argument("--assessments", type=Path, help="Apply previously recorded blinded judgments")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.repeats < 3:
         parser.error("--repeats must be at least 3")
-    report = run_experiment(args.dataset_dir, args.repeats)
+    assessments = json.loads(args.assessments.read_bytes()) if args.assessments else None
+    report = run_experiment(args.dataset_dir, args.repeats, assessments=assessments)
+    if args.grading_packet:
+        with args.grading_packet.open("x", encoding="utf-8") as stream:
+            json.dump(make_packet(report["records"]), stream, indent=2, sort_keys=True)
+            stream.write("\n")
     with args.output.open("x", encoding="utf-8") as stream:
-        json.dump(report, stream, indent=2, allow_nan=False)
+        json.dump(report, stream, separators=(",", ":"), sort_keys=True, allow_nan=False)
         stream.write("\n")
     return 0 if report["invariants"]["passed"] else 1
 
