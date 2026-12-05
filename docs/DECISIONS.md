@@ -11,11 +11,11 @@
 
 | Decision | Resolve by | Risk until resolved |
 | --- | --- | --- |
-| Provider-specific verification of immutable model revisions | Before provider integration | A provider may reuse a revision label. Registration relies on the producer's immutable reference or digest. |
+| Provider-specific verification of immutable model revisions | Before a comparative external-model study or shared deployment | A provider may reuse a revision label. Registration relies on the producer's immutable reference or digest. |
 | Central producer identity, key rotation automation and attestation revocation | Before shared deployment | Local key provisioning relies on trusted operators and policy changes for revocation. |
 | Central human identity and audit tamper evidence | Before shared deployment | Local bearer credentials identify accounts and SQLite administrators can alter history. |
-| Reviewer provider, secondary reviewer independence and cost budget | Phase 4 | Model drift, correlated errors and changing costs can confound results. |
-| Dataset size, calibration and analysis thresholds | Before Phase 4 measurements | Small or unrealistic synthetic cases can overstate results. |
+| External reviewer providers, secondary reviewer independence and cost budget | Before a comparative external-model study | Model drift, correlated errors and changing costs can confound results. |
+| Held-out dataset size, calibration and analysis thresholds | Before scoring a follow-up study | Small or unrealistic synthetic cases can overstate results. |
 
 ## Preliminary review decisions
 
@@ -66,3 +66,10 @@
 
 - Share the versioned Ledger Finch fixture builder with governance regression tests. Freeze observations before assessment and pin labels separately. Keep the primary recommendation constant across A, C and D and isolate the secondary reviewer from primary and gate output.
 - Use local deterministic reviewer simulations to validate scoring and safety invariants without provider credentials. Keep reviewer recommendations distinct from gate eligibility and report their disagreements. Require content-bound arm-blind judgments for explanation scores and novel findings. Report pending grades as unavailable. Publish the packet, judgments and complete run together. Keep frozen-label recall separate from precision after adjudication.
+
+
+## Phase 4 closeout
+
+- Closed the offline implementation with [PR #7](https://github.com/bemcgrath/agent-release-lab/pull/7). All four arms ran three times on the same 22 versioned fixtures, yielding 264 observations and zero mandatory gate violations. Published all seven metrics, the blinded judgments, and replay metadata. [Pilot results](COMPARATIVE_EXPERIMENTS.md)
+- Count each risk and citation pair once for risk metrics. Preserve distinct rationales and actions for that pair in the blinded explanation packet. The pilot used deterministic reviewer simulations and one arm-blind Codex grader. Independent human grading, inter-rater agreement, and held-out calibration remain open before broader effectiveness claims.
+- C gained no recall over B and scored 4.86/6 for explanation quality. D gained 6.7 percentage points of recall over C and scored 5.14/6. C and D both scored 100% on adjudicated precision. Against the frozen labels, their precision was 73.7% and 75.0%, respectively. Keep frozen-label precision as the benchmark for the 80% target in future pilots unless a revised protocol is approved and locked before scoring. Report adjudicated precision alongside it.
