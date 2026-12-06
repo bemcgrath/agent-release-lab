@@ -1,6 +1,7 @@
 """Offline coverage for current authorization and atomic simulated initiation."""
 
 import asyncio
+import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
@@ -13,7 +14,7 @@ from agent_release_lab.governance.deployment import DeploymentBinding, Deploymen
 from agent_release_lab.governance.models import Activation, LocalTrust, OwnershipAssignment
 from agent_release_lab.governance.policy import Policy
 from agent_release_lab.governance.service import Governance
-from agent_release_lab.identity import sha256
+from agent_release_lab.identity import canonical_json, sha256
 from agent_release_lab.main import create_app
 from agent_release_lab.registry import Registry
 from agent_release_lab.synthetic_cases import AGENT, NOW, add_evidence, approval, policy_yaml, setup, token, trust
@@ -226,3 +227,27 @@ def test_consumption_reports_the_grants_assessment_id(release):
     assert result["status"] == "initiated"
     assert result["assessment_id"] == grant["assessment_id"] == binding.assessment_id
     assert service.audit("release", AGENT)[-1]["details"]["assessment_id"] == binding.assessment_id
+
+
+def test_deployment_accepts_pre_phase_3_assessment_without_comparison_or_control_details(release):
+    service, _, binding, _, _ = release
+    approve(service, binding)
+    with service.registry.transaction(write=True) as db:
+        stored = json.loads(db.execute(
+            "SELECT decision FROM governance_assessments WHERE id = ?", (binding.assessment_id,)
+        ).fetchone()[0])
+        for optional_key in ("comparison", "control_details"):
+            stored.pop(optional_key, None)
+        db.execute(
+            "UPDATE governance_assessments SET decision = ? WHERE id = ?",
+            (canonical_json(stored), binding.assessment_id),
+        )
+    gate = DeploymentGate(service)
+    grant = gate.issue("deployer", AGENT, binding)
+    assert grant["status"] == "granted"
+    assert gate.consume("deployer", AGENT, grant["grant_id"], binding)["status"] == "initiated"
+
+    service.assign_owner("admin", AGENT, OwnershipAssignment(owner_id="next-owner", rationale="Synthetic handoff"))
+    assert gate.issue("deployer", AGENT, binding) == {
+        "status": "denied", "reason": "fresh_assessment_required",
+    }

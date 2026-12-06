@@ -75,11 +75,9 @@ class DeploymentGate:
         }
         if current["eligibility"] != "eligible":
             return "current_gate_blocked", audit
-        if any(approval["actor"] not in governance.actors
-               or not governance.actors[approval["actor"]].has(approval["role"], agent) for approval in approvals):
+        if not governance.approvals_scoped(agent, approvals):
             return "approver_scope_changed", audit
-        if (active is None or active["generation"] != generation
-                or current != {key: value for key, value in decision.items() if key != "assessed_at"}):
+        if active is None or active["generation"] != generation or not governance.decision_matches(decision, current):
             return "fresh_assessment_required", audit
         return None, audit
 
