@@ -4,7 +4,6 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
-import yaml
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -60,7 +59,7 @@ def configure_governance_routes(app: FastAPI, database_path: Path, trust: LocalT
             data.extend(chunk)
         try:
             return Policy.from_yaml(data.decode("utf-8"))
-        except (ValueError, yaml.YAMLError, RecursionError) as error:
+        except ValueError as error:
             raise HTTPException(422, "Invalid YAML policy") from error
 
     @app.post("/v1/governance/policies")

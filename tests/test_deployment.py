@@ -226,3 +226,15 @@ def test_consumption_reports_the_grants_assessment_id(release):
     assert result["status"] == "initiated"
     assert result["assessment_id"] == grant["assessment_id"] == binding.assessment_id
     assert service.audit("release", AGENT)[-1]["details"]["assessment_id"] == binding.assessment_id
+
+
+@pytest.mark.parametrize("column", ["request", "decision"])
+def test_deeply_nested_stored_assessment_denies_as_unverifiable(release, column):
+    service, _, binding, _, _ = release
+    approve(service, binding)
+    deep = ("[" * 1500 + "0" + "]" * 1500).encode()
+    with service.registry.transaction(write=True) as db:
+        db.execute(f"UPDATE governance_assessments SET {column} = ? WHERE id = ?", (deep, binding.assessment_id))
+    assert DeploymentGate(service).issue("deployer", AGENT, binding) == {
+        "status": "denied", "reason": "assessment_unverifiable",
+    }

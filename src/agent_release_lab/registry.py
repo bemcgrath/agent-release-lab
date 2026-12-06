@@ -88,7 +88,7 @@ class Registry:
         for fingerprint, payload in rows:
             try:
                 manifest = Manifest.from_json(payload)
-            except (TypeError, ValueError, RecursionError):
+            except (TypeError, ValueError):
                 continue
             if manifest.fingerprint == fingerprint:
                 manifests.append({

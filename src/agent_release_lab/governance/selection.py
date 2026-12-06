@@ -67,7 +67,7 @@ def select_evidence(registry: Registry, db, request, policy, controls):
             record, _ = registry.get_evidence(evidence_id)
         except RecordMissing:
             findings.append(reference | {"code": "evidence_not_found"})
-        except (EvidenceMismatch, ValueError, RecursionError):
+        except (EvidenceMismatch, ValueError):
             findings.append(reference | {"code": "evidence_integrity_invalid"})
         else:
             reference["record_fingerprint"] = record.fingerprint
@@ -83,7 +83,7 @@ def select_evidence(registry: Registry, db, request, policy, controls):
                 ).fetchone()
                 try:
                     proof = EvidenceReport.from_json(row[0]) if row else supplied
-                except (ValueError, RecursionError):
+                except ValueError:
                     findings.append(reference | {"code": "evidence_report_invalid"})
                 else:
                     if proof is not None and proof.evidence_id != evidence_id:
