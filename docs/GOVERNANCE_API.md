@@ -76,7 +76,7 @@ The executable [scenario runner](../tests/test_governance.py) generates a comple
 
 ## Local deployment grants
 
-Grant the operator `"deployer": ["ledger-finch"]` in the server-owned trust file and activate it using the ordinary operator process. This role only permits requests for scoped agents and does not grant release or security approval. Activating a revised trust configuration requires fresh assessments and approvals before issuance.
+Grant the operator `"deployer": ["ledger-finch"]` in the server-owned trust file and activate it using the ordinary operator process. This role only permits requests for scoped agents and does not grant release or security approval. A human who approved the assessed release cannot issue or consume a grant for that assessment, even if they hold the deployer role. Activating a revised trust configuration requires fresh assessments and approvals before issuance.
 
 | Method and path | Body | Success |
 | --- | --- | --- |

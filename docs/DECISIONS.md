@@ -77,5 +77,5 @@
 
 ## Phase 5 decisions
 
-- Keep scoped deployment authorization separate from human approval. Use a fixed fictional target and an agent-scoped deployer. Bind each five-minute grant to the issuer, approved assessment, exact candidate, and target. Pre-Phase-5 trust configurations remain readable and grant no deployer role by default.
+- Keep scoped deployment authorization separate from human approval. Use a fixed fictional target and an agent-scoped deployer. Deny issuance and consumption to anyone who approved the assessment, including actors with both roles. Bind each five-minute grant to the issuer, approved assessment, exact candidate, and target. Pre-Phase-5 trust configurations remain readable and grant no deployer role by default.
 - Reuse the deterministic assessment inside the writer transaction at issuance and consumption. Require fresh approval when current inputs differ, including after a trust change or bootstrap transition. Store the single simulated initiation and its audit event atomically, without an external deployment call.

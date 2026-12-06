@@ -188,3 +188,41 @@ def test_audit_failure_rolls_back_simulated_initiation(release, monkeypatch):
     with service.registry.transaction() as db:
         assert db.execute("SELECT COUNT(*) FROM simulated_deployments").fetchone()[0] == 0
     assert gate.consume("deployer", AGENT, grant["grant_id"], binding)["status"] == "initiated"
+
+
+def test_approver_with_deployer_role_cannot_issue_or_consume(release):
+    service, request, _, _, clock = release
+    config = service.trust.model_dump()
+    next(actor for actor in config["actors"] if actor["id"] == "release")["grants"]["deployer"] = [AGENT]
+    service = Governance(service.registry, LocalTrust.model_validate(config), service.clock)
+    service.activate_trust()
+    assessment = service.assess("submitter", request)
+    binding = DeploymentRequest(assessment_id=assessment["assessment_id"],
+                                candidate_fingerprint=request.candidate_fingerprint, target=TARGET)
+    approve(service, binding)
+    gate = DeploymentGate(service)
+    assert gate.issue("release", AGENT, binding)["reason"] == "approver_cannot_deploy"
+
+    # Represent a grant issued before separation was enforced.
+    grant_id = "legacy-synthetic-grant"
+    with service.registry.transaction(write=True) as db:
+        db.execute("INSERT INTO deployment_grants VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (
+            grant_id, AGENT, "release", binding.assessment_id, binding.candidate_fingerprint, TARGET,
+            clock[0].isoformat(), (clock[0] + timedelta(minutes=5)).isoformat(),
+        ))
+    assert gate.consume("release", AGENT, grant_id, binding)["reason"] == "approver_cannot_deploy"
+    with service.registry.transaction() as db:
+        assert db.execute("SELECT COUNT(*) FROM simulated_deployments").fetchone()[0] == 0
+    assert gate.issue("deployer", AGENT, binding)["status"] == "granted"
+
+
+def test_consumption_reports_the_grants_assessment_id(release):
+    service, _, binding, _, _ = release
+    approve(service, binding)
+    gate = DeploymentGate(service)
+    grant = gate.issue("deployer", AGENT, binding)
+    supplied = DeploymentRequest.model_validate(binding.model_dump() | {"assessment_id": "other-assessment"})
+    result = gate.consume("deployer", AGENT, grant["grant_id"], supplied)
+    assert result["status"] == "initiated"
+    assert result["assessment_id"] == grant["assessment_id"] == binding.assessment_id
+    assert service.audit("release", AGENT)[-1]["details"]["assessment_id"] == binding.assessment_id

@@ -117,7 +117,7 @@ def configure_governance_routes(app: FastAPI, database_path: Path, trust: LocalT
 
     def deployment_response(result: dict):
         if result["status"] == "denied":
-            status = 403 if result["reason"] == "deployer_scope_required" else 409
+            status = 403 if result["reason"] in {"deployer_scope_required", "approver_cannot_deploy"} else 409
             return JSONResponse(status_code=status, content=result)
         return result
 

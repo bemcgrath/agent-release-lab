@@ -40,7 +40,7 @@ class DeploymentGate:
                 )
             """)
 
-    def _check_release(self, db, agent, assessment_id, candidate_fingerprint, now):
+    def _check_release(self, db, actor, agent, assessment_id, candidate_fingerprint, now):
         governance = self.governance
         try:
             assessed_agent, submitter, generation, request, decision = governance._assessment(db, assessment_id)
@@ -57,6 +57,8 @@ class DeploymentGate:
                 or any(approval["decision"] != "approve" or approval["actor"] == submitter
                        for approval in approvals)):
             return "historical_approval_required", {}
+        if any(approval["actor"] == actor for approval in approvals):
+            return "approver_cannot_deploy", {"approvals": approvals}
         active = governance._active(db, agent)
         try:
             candidate = self.registry.get_manifest(candidate_fingerprint)
@@ -92,6 +94,7 @@ class DeploymentGate:
         with self.registry.transaction(write=True) as db:
             now = governance.clock()
             details = binding.model_dump(mode="json", include={"candidate_fingerprint", "target"})
+            response_binding = details.copy()
             if grant_id is None:
                 details["assessment_id"] = binding.assessment_id
             details["operation"] = "consume" if grant_id is not None else "issue"
@@ -126,7 +129,7 @@ class DeploymentGate:
                     elif not datetime.fromisoformat(issued) <= now < datetime.fromisoformat(expires):
                         reason = "grant_expired"
             if reason is None:
-                reason, evidence = self._check_release(db, agent, assessment_id, binding.candidate_fingerprint, now)
+                reason, evidence = self._check_release(db, actor, agent, assessment_id, binding.candidate_fingerprint, now)
                 details.update(evidence)
             if reason is not None:
                 governance._audit(db, agent, "deployment_denied", actor, now, details | {"reason": reason})
@@ -141,8 +144,8 @@ class DeploymentGate:
                 governance._audit(db, agent, "deployment_grant_issued", actor, now,
                                   details | {"grant_id": grant_id, "expires_at": expires})
                 return {"status": "granted", "grant_id": grant_id, "expires_at": expires,
-                        "assessment_id": assessment_id, **binding.model_dump(exclude={"assessment_id"})}
+                        "assessment_id": assessment_id, **response_binding}
             db.execute("INSERT INTO simulated_deployments VALUES (?, ?)", (grant_id, now.isoformat()))
             governance._audit(db, agent, "deployment_grant_consumed", actor, now, details)
             return {"status": "initiated", "grant_id": grant_id, "initiated_at": now.isoformat(),
-                    "assessment_id": assessment_id, **binding.model_dump()}
+                    "assessment_id": assessment_id, **response_binding}
