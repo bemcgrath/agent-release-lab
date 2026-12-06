@@ -14,7 +14,7 @@ from ..manifests import OperatingBoundaries
 Tier = Literal["low", "moderate", "high"]
 TIERS: tuple[Tier, ...] = ("low", "moderate", "high")
 ApprovalRole = Literal["release", "security"]
-Role = Literal["policy_admin", "submitter", "release", "security"]
+Role = Literal["policy_admin", "submitter", "release", "security", "deployer"]
 DIMENSIONS = {
     "capabilities": ("read", "write", "external"),
     "effective_permissions": ("read_only", "bounded_write", "external_egress", "external_egress_write"),

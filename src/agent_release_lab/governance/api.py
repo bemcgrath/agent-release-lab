@@ -12,6 +12,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from ..api import _json_body
 from ..identity import Digest, Identifier
 from ..registry import Registry
+from .deployment import DeploymentBinding, DeploymentGate, DeploymentRequest
 from .models import (
     Activation, ApprovalRequest, AssessmentRequest, Bootstrap, EvidenceReport, LocalTrust, OwnershipAssignment,
 )
@@ -23,6 +24,10 @@ def configure_governance_routes(app: FastAPI, database_path: Path, trust: LocalT
     @lru_cache(maxsize=1)
     def service() -> Governance:
         return Governance(Registry(database_path), trust)
+
+    @lru_cache(maxsize=1)
+    def deployment() -> DeploymentGate:
+        return DeploymentGate(service())
 
     bearer = HTTPBearer(auto_error=False)
 
@@ -109,6 +114,23 @@ def configure_governance_routes(app: FastAPI, database_path: Path, trust: LocalT
         if result["authorization"] == "stale":
             return JSONResponse(status_code=409, content=result)
         return result
+
+    def deployment_response(result: dict):
+        if result["status"] == "denied":
+            status = 403 if result["reason"] == "deployer_scope_required" else 409
+            return JSONResponse(status_code=status, content=result)
+        return result
+
+    @app.post("/v1/governance/agents/{agent_id}/deployment-grants", status_code=201)
+    def issue_grant(agent_id: Identifier, request: Annotated[DeploymentRequest, Depends(_json_body(DeploymentRequest))],
+                    actor_id: str = actor):
+        return deployment_response(deployment().issue(actor_id, agent_id, request))
+
+    @app.post("/v1/governance/agents/{agent_id}/deployment-grants/{grant_id}/consume", status_code=201)
+    def consume_grant(agent_id: Identifier, grant_id: Identifier,
+                      binding: Annotated[DeploymentBinding, Depends(_json_body(DeploymentBinding))],
+                      actor_id: str = actor):
+        return deployment_response(deployment().consume(actor_id, agent_id, grant_id, binding))
 
     @app.get("/v1/governance/agents/{agent_id}/audit")
     def audit(agent_id: Identifier, actor_id: str = actor, after_id: Annotated[int, Query(ge=0)] = 0):
