@@ -26,15 +26,13 @@ The Phase 1 [HTTP API](API.md) exposes the SQLite registries, classified compari
 
 The [Phase 2 governance API](GOVERNANCE_API.md) adds an immutable policy registry, agent-scoped policy activation, deterministic assessments, human decisions, and an append-only audit history. The Phase 1 registry and governance records share one SQLite file. Approval reserves the writer slot before reading the active policy and verifying immutable registry inputs. This prevents a concurrent policy or evidence write from changing those inputs before the decision commits.
 
-Assessment selects candidate evidence from the registry and reconciles authenticated producer reports, including explicit remediation links. Baselines refer to historical authorized releases after a one-time first-release bootstrap. The assessment records the owner, trust generation, policy and baseline authority so approval can check that those prerequisites are still current. Deployment authorization is a separate future boundary.
+Assessment selects candidate evidence from the registry and reconciles authenticated producer reports, including explicit remediation links. Baselines refer to historical authorized releases after a one-time first-release bootstrap. The assessment records the owner, trust generation, policy and baseline authority so approval can check that those prerequisites are still current. Local deployment authorization is a separate boundary (`governance/deployment.py`) that revalidates current inputs and records one simulated initiation per five-minute single-use grant.
 
 The [Phase 3 advisory reviewer](ADVISORY_REVIEW.md) builds immutable snapshots from recorded assessments. A provider receives text instructions and JSON bytes with bounded artifact excerpts. Schema and citation validation runs before findings enter the append-only advisory table. The dashboard reads governed state and advisory history separately. Its synthetic demonstration uses the same deterministic workflow and fake provider against an isolated temporary database.
 
 The snapshot includes the recorded owner, baseline authority, trust generation, runtime attestation summary and supersession links. Opaque runtime and security settings are excluded. A separate usage ledger reserves capacity in SQLite before provider calls and settles usage even if trust changes during a call. Trust and scope are checked again inside the transaction that persists advisory results.
 
-## Target repository layout
-
-Phase 0 establishes the root documentation and packaging files, `docs/`, the `src/agent_release_lab/` package with its FastAPI entry point, `tests/`, and the Python validation workflow. Add planned directories with their first implementation as the [roadmap](ROADMAP.md) progresses.
+## Repository layout
 
 ```text
 agent-release-lab/
@@ -46,14 +44,23 @@ agent-release-lab/
 ├── src/agent_release_lab/
 │   ├── __init__.py
 │   ├── main.py               FastAPI entry point
-│   ├── manifests/            Candidate identity, registry and comparison
-│   ├── governance/           Policies, deterministic assessments and human decisions
-│   ├── evidence/             Evidence registration and verification
-│   ├── reviewers/            Advisory reviewers and provider adapters
-│   ├── web/                  Packaged local dashboard assets
-│   └── experiments/          Benchmark execution and scoring
-├── schemas/                  Versioned contracts shared with external consumers
-├── fixtures/                 Synthetic cases shared by tests and experiments
+│   ├── identity.py           Strict JSON intake and canonical SHA-256 hashing
+│   ├── manifests.py          Versioned deployment manifest contracts
+│   ├── evidence.py           Evaluation suite and evidence verification
+│   ├── comparison.py         Classified baseline and governance diffs
+│   ├── registry.py           SQLite registries for immutable records
+│   ├── api.py                Phase 1 registry HTTP routes
+│   ├── dashboard.py          Dashboard and advisory HTTP routes
+│   ├── demo.py               Isolated Ledger Finch walkthrough
+│   ├── synthetic_cases.py    Shared synthetic fixture builder
+│   ├── experiment.py         Comparative four-arm experiment runner
+│   ├── experiment_reviewers.py Offline primary and secondary reviewers
+│   ├── experiment_grading.py Arm-blind grading packet export and validation
+│   ├── experiment_metrics.py Comparative experiment scoring
+│   ├── governance/           Policies, deterministic assessments, decisions and deployment grants
+│   ├── reviewers/            Advisory contracts, provider adapters, snapshots and smoke CLI
+│   └── web/                  Packaged local dashboard assets
+├── fixtures/                 Synthetic cases, labels and blinded grading data
 ├── tests/                    Automated validation
 └── .github/workflows/        Continuous integration
 ```
