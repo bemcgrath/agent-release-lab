@@ -54,7 +54,7 @@ An agent-scoped administrator assigns an accountable configured human owner and 
 
 For remediation, register a later passing run with its own evidence ID. Submit an evidence report with `supersedes: {"evidence_id": "…", "record_fingerprint": "…"}` and MAC the bytes from `rerun_signature_payload(new_record, predecessor)`. The service verifies both records refer to the same candidate, suite, check revision, and producer. An ordinary evidence MAC cannot authorize supersession. The old run remains visible in the decision with its replacement reference.
 
-For an eligible response, inspect `required_roles`. Each required role submits its own decision with its own actor token. The submitter cannot approve the assessment, and a single actor cannot fill two approval roles. An eligible assessment can be pending, approved, declined, or stale. Final approvals and declines are historical decisions recorded at a specific time. Every response reports `deployment_authorization: not_evaluated`. The service has no deployment authorization endpoint.
+For an eligible response, inspect `required_roles`. Each required role submits its own decision with its own actor token. The submitter cannot approve the assessment, and a single actor cannot fill two approval roles. An eligible assessment can be pending, approved, declined, or stale. Final approvals and declines are historical decisions recorded at a specific time. Assessment responses continue to report `deployment_authorization: not_evaluated`. Use the separate [deployment grant endpoints](#local-deployment-grants) to authorize a simulated initiation.
 
 ## Illustrative policy structure
 
@@ -72,3 +72,17 @@ For an eligible response, inspect `required_roles`. Each required role submits i
 | `tier_approval_roles` | Map from each tier to additional roles. The low tier includes `release`, and the high tier includes `security`. |
 
 The executable [scenario runner](../tests/test_governance.py) generates a complete fictional YAML policy with real fixture suite fingerprints for test runs. See the [governance contract](GOVERNANCE_POLICY.md) for allowed dimension values, inheritance and trust limits.
+
+
+## Local deployment grants
+
+Grant the operator `"deployer": ["ledger-finch"]` in the server-owned trust file and activate it using the ordinary operator process. This role only permits requests for scoped agents and does not grant release or security approval. A human who approved the assessed release cannot issue or consume a grant for that assessment, even if they hold the deployer role. Activating a revised trust configuration requires fresh assessments and approvals before issuance.
+
+| Method and path | Body | Success |
+| --- | --- | --- |
+| `POST /v1/governance/agents/{agent_id}/deployment-grants` | `assessment_id`, `candidate_fingerprint`, `target` | HTTP 201 with `status: granted`, `grant_id`, `expires_at`, and the bound inputs |
+| `POST /v1/governance/agents/{agent_id}/deployment-grants/{grant_id}/consume` | `candidate_fingerprint`, `target` | HTTP 201 with `status: initiated`, `initiated_at`, the grant ID and the bound inputs |
+
+Use `local-simulator` as the target and the same scoped bearer identity on both requests. The grant ID is a reference and conveys no standalone authority. A missing or invalid bearer credential returns 401, a scoped-role denial returns 403, strict JSON validation failures return 422, and other deployment denials return 409. Deployment denials contain `status: denied` and a reason code. Examples include `historical_approval_required`, `current_gate_blocked`, `fresh_assessment_required`, and `grant_already_consumed`.
+
+Use the agent audit endpoint to inspect `deployment_grant_issued`, `deployment_denied`, and `deployment_grant_consumed` events. Authenticated, well-formed attempts that reach the gate generate an event. Authentication and request parsing failures are handled before the gate. Events identify the actor, binding and outcome, and retain current reassessment inputs and approvals when evaluation ran.
