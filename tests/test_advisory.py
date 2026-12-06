@@ -19,7 +19,7 @@ from agent_release_lab.reviewers.contracts import ProviderReply, ReviewerConfig,
 from agent_release_lab.reviewers.providers import ChatCompletions, FakeReviewer
 from agent_release_lab.reviewers.service import AdvisoryStore, evaluate_snapshot
 from agent_release_lab.reviewers.snapshot import build_snapshot
-from test_governance import AGENT, NOW, manifest, setup, token, trust
+from agent_release_lab.synthetic_cases import AGENT, NOW, manifest, setup, token, trust
 
 
 def test_advisory_write_checks_trust_inside_transaction(tmp_path, monkeypatch):
