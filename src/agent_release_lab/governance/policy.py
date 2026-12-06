@@ -61,7 +61,11 @@ class Policy(VersionedRecord):
 
     @classmethod
     def from_yaml(cls, raw: str) -> Self:
-        return cls.model_validate(yaml.load(raw, Loader=PolicyLoader))
+        try:
+            loaded = yaml.load(raw, Loader=PolicyLoader)
+        except (yaml.YAMLError, RecursionError) as error:
+            raise ValueError("Invalid YAML policy") from error
+        return cls.model_validate(loaded)
 
     @property
     def fingerprint(self) -> str:

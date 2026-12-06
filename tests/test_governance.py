@@ -64,6 +64,8 @@ def test_strict_yaml_and_immutable_policy(tmp_path):
         text.replace("schema_version: 1", "schema_version: !!int 1"),
         text.replace("schema_version: 1", "schema_version: &version 1") + "\nextra: *version\n",
         text.replace("    read: low", "    read: low\n    read: high"),
+        "[" * 1500 + "0" + "]" * 1500,
+        ":\n  - [",
     ):
         with pytest.raises(ValueError):
             Policy.from_yaml(invalid)

@@ -20,7 +20,7 @@ def main() -> None:
     database = environ.get("AGENT_RELEASE_LAB_DB", "agent-release-lab.sqlite3")
     try:
         trust = LocalTrust.from_json(Path(trust_path).read_bytes())
-    except (OSError, ValueError, RecursionError):
+    except (OSError, ValueError):
         parser.error("The local trust configuration file could not be read or validated")
     revision = Governance(Registry(database), trust).activate_trust()
     print(json.dumps(revision))
