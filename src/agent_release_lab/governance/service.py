@@ -614,6 +614,20 @@ class Governance:
                 "active": self._active(db, agent_id), "candidates": candidates, "assessments": assessments,
             }
 
+    @staticmethod
+    def decision_matches(recorded: dict, current: dict) -> bool:
+        comparable = {
+            key: value for key, value in current.items()
+            if key not in {"comparison", "control_details"} or key in recorded
+        }
+        return comparable == {key: value for key, value in recorded.items() if key != "assessed_at"}
+
+    def approvals_scoped(self, agent_id: str, approvals: list[dict]) -> bool:
+        return all(
+            action["actor"] in self.actors and self.actors[action["actor"]].has(action["role"], agent_id)
+            for action in approvals
+        )
+
     def decide(self, actor_id: str, assessment_id: str, approval: ApprovalRequest) -> dict:
         with self.registry.transaction(write=True) as db:
             trust_revision = self._require_current_trust(db)
@@ -636,15 +650,10 @@ class Governance:
                 reassessed = self._evaluate(db, candidate, request, active, now)
             except (RecordMissing, ValueError, RecursionError):
                 reassessed = {"eligibility": "blocked", "reasons": [{"code": "candidate_unverifiable"}]}
-            scoped = all(
-                action["actor"] in self.actors and self.actors[action["actor"]].has(action["role"], agent)
-                for action in previous
-            )
             stale = (
-                not active or active["generation"] != generation or not scoped
-                or {key: value for key, value in reassessed.items()
-                    if key not in {"comparison", "control_details"} or key in decision}
-                != {key: value for key, value in decision.items() if key != "assessed_at"}
+                not active or active["generation"] != generation
+                or not self.approvals_scoped(agent, previous)
+                or not self.decision_matches(decision, reassessed)
             )
             if stale:
                 db.execute("INSERT INTO governance_invalidations VALUES (?)", (assessment_id,))
