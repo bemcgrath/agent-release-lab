@@ -7,16 +7,17 @@ AI evaluates and recommends. Deterministic controls enforce. Authorized humans r
 ## Implemented
 
 - An installable Python 3.12 package with a local FastAPI service exposing `GET /health`.
-- A smoke test and automated Python validation on Windows and Linux.
-- Architecture and governance contracts, a research plan, and 22 labeled synthetic scenarios documented for future experiments.
+- Automated Python validation on Windows and Linux.
+- Architecture and governance contracts, a research plan, and 22 labeled synthetic scenarios used by governance tests and comparative experiments.
 - Python interfaces for strict manifest and evaluation suite registration, evidence binding and integrity checks, and classified release comparisons. The [release manifest contract](docs/RELEASE_MANIFEST.md) documents the interfaces.
 - Local HTTP endpoints for the registries, release comparison, and evidence verification. See the [HTTP API](docs/API.md) for requests, responses, and database configuration.
-- Deterministic eligibility over the registered evidence inventory, authorized baselines, and scoped human decisions with transactional reassessment and audit history. See the [Governance API](docs/GOVERNANCE_API.md) for local setup and the distinction between historical approval and deployment.
+- Deterministic eligibility over the registered evidence inventory, authorized baselines, scoped human decisions with transactional reassessment and audit history, and single-use local deployment grants against `local-simulator`. See the [Governance API](docs/GOVERNANCE_API.md) for local setup and the distinction between historical approval and deployment.
 - A local dashboard and independently recorded AI advisory reviews. The Ledger Finch demo runs with a deterministic fake provider and no API credentials. See the [advisory reviewer and dashboard guide](docs/ADVISORY_REVIEW.md).
+- An offline [Phase 4 comparative experiment](docs/COMPARATIVE_EXPERIMENTS.md) runner comparing four release-review arms across all 22 synthetic cases with local reviewers and blinded grading packets.
 
-## Planned capabilities
+## Open work
 
-The [roadmap](docs/ROADMAP.md) covers the comparative experiment runner and independent secondary reviewer.
+The [roadmap](docs/ROADMAP.md) and [decisions log](docs/DECISIONS.md) track prerequisites for shared deployment and external-model studies, including central identity, key rotation, tamper-evident audit storage, and held-out calibration.
 
 ## Run locally on Windows
 
@@ -44,6 +45,7 @@ Open `http://127.0.0.1:8000/` for the interactive Ledger Finch demonstration. Co
 - [Governance policy](docs/GOVERNANCE_POLICY.md)
 - [Governance API](docs/GOVERNANCE_API.md)
 - [Advisory reviewer and dashboard](docs/ADVISORY_REVIEW.md)
+- [Comparative experiments](docs/COMPARATIVE_EXPERIMENTS.md)
 - [Evaluation strategy](docs/EVALUATION_STRATEGY.md)
 - [Security model](docs/SECURITY_MODEL.md)
 - [Roadmap](docs/ROADMAP.md)
@@ -52,8 +54,3 @@ Open `http://127.0.0.1:8000/` for the interactive Ledger Finch demonstration. Co
 ## License
 
 Agent Release Lab is licensed under the [Apache License 2.0](LICENSE).
-
-
-## Comparative pilot
-
-Run the [Phase 4 comparative experiment](docs/COMPARATIVE_EXPERIMENTS.md) to compare four release-review arms across all 22 synthetic cases. Both experimental reviewers run locally without credentials or paid APIs.
