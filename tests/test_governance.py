@@ -16,7 +16,6 @@ from agent_release_lab.evidence import Evidence
 from agent_release_lab.governance.models import (
     Activation, AssessmentRequest, Bootstrap, EvidenceReport, LocalTrust,
     OwnershipAssignment, RuntimeStatement, evidence_signature_payload, rerun_signature_payload,
-    runtime_signature_payload,
 )
 from agent_release_lab.governance.policy import Policy
 from agent_release_lab.governance.service import Governance, GovernanceInputError, Unauthorized

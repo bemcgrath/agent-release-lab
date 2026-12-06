@@ -20,7 +20,7 @@ from agent_release_lab.reviewers.service import AdvisoryStore, evaluate_snapshot
 from agent_release_lab.reviewers.providers import ChatCompletions, response_format
 from agent_release_lab.reviewers.smoke import run_smoke
 from agent_release_lab.reviewers.snapshot import build_snapshot
-from test_governance import NOW, setup, trust
+from agent_release_lab.synthetic_cases import NOW, setup, trust
 
 
 class Provider:
