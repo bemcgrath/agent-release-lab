@@ -84,4 +84,11 @@
 
 - [PR #10](https://github.com/bemcgrath/agent-release-lab/pull/10) completed [local deployment authorization](GOVERNANCE_API.md#local-deployment-grants). Historical approval alone cannot initiate deployment. A separate deployer must pass current checks at issuance and consumption. The response preserves the approved assessment ID across reassessment.
 - The single-use guarantee covers one simulated initiation per grant within SQLite. Shared use still requires verified identities, managed keys and independent audit verification. Real deployment would also require a way to recover safely if an external action succeeds but recording its outcome fails.
-- Keep deployment simulated while evaluating the [Phase 6 proposal](ROADMAP.md#phase-6-proposal). Independent human grading and held-out evaluation remain separate research work.
+- Keep deployment simulated while evaluating the [Phase 6 proposal](ROADMAP.md#phase-6-trust-and-audit). Independent human grading and held-out evaluation remain separate research work.
+
+## Phase 6 decisions
+
+- Use an opt-in [protected local profile](SHARED_TRUST.md). The operator assigns one permanent principal per human. Expiring credentials resolve to that principal for approvals, advisory writes and deployment. Keep the original trust fingerprint format for the default profile.
+- Authenticate registration under the SQLite writer lock. Once activated, protected intake persists across server configuration changes. Require current agent scopes in addition to policy-pinned producer and verifier MACs. Keep the independent evidence report and supersession rules.
+- Archive each protected configuration offline before CLI activation. Use one active key per signer and block during pin mismatches. Restrict archive access to historical verification by operating procedure. Remove compromised material from active trust immediately and require fresh assessment after rotation.
+- Use an independent offline custodian to authenticate the ordered event prefix after reviewed batches. Check before and after release exercises and rotations. Missing checkpoints, invalid history and uncovered events prevent a fully verified result. The simulator remains available during verification outages. Real deployment and shared hosting remain out of scope.

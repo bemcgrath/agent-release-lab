@@ -67,9 +67,9 @@ def configure_governance_routes(app: FastAPI, database_path: Path, trust: LocalT
     def register_policy(policy: Annotated[Policy, Depends(yaml_policy)], actor_id: str = actor):
         return {"fingerprint": service().register_policy(actor_id, policy)}
 
-    @app.get("/v1/governance/policies/{fingerprint}", dependencies=[actor])
-    def get_policy(fingerprint: Digest):
-        return {"fingerprint": fingerprint, "record": service().get_policy(fingerprint).model_dump(mode="json")}
+    @app.get("/v1/governance/policies/{fingerprint}")
+    def get_policy(fingerprint: Digest, actor_id: str = actor):
+        return {"fingerprint": fingerprint, "record": service().get_policy(fingerprint, actor_id).model_dump(mode="json")}
 
     @app.put("/v1/governance/agents/{agent_id}/active-policy")
     def activate(agent_id: Identifier, request: Annotated[Activation, Depends(_json_body(Activation))],

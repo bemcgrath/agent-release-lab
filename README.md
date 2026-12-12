@@ -13,10 +13,11 @@ AI evaluates and recommends. Deterministic controls enforce. Authorized humans r
 - Local HTTP endpoints for the registries, release comparison, and evidence verification. See the [HTTP API](docs/API.md) for requests, responses, and database configuration.
 - Deterministic eligibility over the registered evidence inventory, authorized baselines, and scoped human decisions with transactional reassessment and audit history. See the [Governance API](docs/GOVERNANCE_API.md) for local setup and the distinction between historical approval and deployment.
 - A local dashboard and independently recorded AI advisory reviews. The Ledger Finch demo runs with a deterministic fake provider and no API credentials. See the [advisory reviewer and dashboard guide](docs/ADVISORY_REVIEW.md).
+- An offline [comparative pilot](docs/COMPARATIVE_EXPERIMENTS.md), [simulated deployment grants](docs/GOVERNANCE_API.md#local-deployment-grants) and an opt-in [trust and audit lab](docs/SHARED_TRUST.md) with expiring credentials, scoped signers and external audit checkpoints.
 
 ## Planned capabilities
 
-The [roadmap](docs/ROADMAP.md) covers the comparative experiment runner and independent secondary reviewer.
+Shared hosting, production identity federation and real deployment remain outside the local [roadmap](docs/ROADMAP.md).
 
 ## Run locally on Windows
 

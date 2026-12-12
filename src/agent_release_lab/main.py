@@ -17,9 +17,12 @@ def create_app(database_path: str | Path | None = None, *, trust: LocalTrust | N
     database = Path(path).resolve()
     trust_path = environ.get("AGENT_RELEASE_LAB_TRUST")
     if trust is None:
-        trust = LocalTrust.from_json(Path(trust_path).read_bytes()) if trust_path else LocalTrust()
-    configure_registry_routes(app, database)
+        try:
+            trust = LocalTrust.from_json(Path(trust_path).read_bytes()) if trust_path else LocalTrust()
+        except (OSError, ValueError, RecursionError):
+            raise RuntimeError("Cannot load the local trust configuration") from None
     governance, actor = configure_governance_routes(app, database, trust)
+    configure_registry_routes(app, database, governance, actor if trust.shared else None)
     configure_dashboard(app, governance, actor)
 
     @app.get("/health")

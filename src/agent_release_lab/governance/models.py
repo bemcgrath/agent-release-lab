@@ -3,7 +3,7 @@
 import hmac
 from typing import Literal, Self
 
-from pydantic import Field, model_validator
+from pydantic import AwareDatetime, Field, field_validator, model_validator
 
 from ..comparison import ManifestMetadata
 from ..evidence import Evidence
@@ -95,9 +95,25 @@ class ApprovalRequest(Record):
     rationale: str = Field(min_length=1, max_length=2000, pattern=r"\S")
 
 
+class Credential(Record):
+    token_digest: Digest
+    expires_at: AwareDatetime
+
+    @field_validator("expires_at", mode="before")
+    @classmethod
+    def require_offset(cls, value):
+        return Evidence.require_explicit_offset(value)
+
+
+class SignerScopes(Record):
+    producers: dict[Identifier, list[Identifier]]
+    verifiers: dict[Identifier, list[Identifier]]
+
+
 class Actor(Record):
     id: Identifier
-    token_digest: Digest
+    token_digest: Digest | None = None
+    credentials: list[Credential] = Field(default_factory=list)
     grants: dict[Role, list[Identifier]]
 
     def has(self, role: Role, agent_id: str) -> bool:
@@ -105,6 +121,7 @@ class Actor(Record):
 
 
 class LocalTrust(Record):
+    shared: SignerScopes | None = None
     actors: list[Actor] = Field(default_factory=list)
     producer_keys: dict[Identifier, Digest] = Field(default_factory=dict)
     runtime_keys: dict[Identifier, Digest] = Field(default_factory=dict)
@@ -112,6 +129,14 @@ class LocalTrust(Record):
     @property
     def fingerprint(self) -> str:
         # This is the only value persisted. Raw credentials and the preimage stay local.
+        if self.shared is not None:
+            return sha256(canonical_json({
+                "domain": "agent-release-lab/trust/v2",
+                "shared": self.shared.model_dump(mode="json"),
+                "actors": [actor.model_dump(mode="json") for actor in self.actors],
+                "producer_keys": {k: sha256(bytes.fromhex(v)) for k, v in self.producer_keys.items()},
+                "runtime_keys": {k: sha256(bytes.fromhex(v)) for k, v in self.runtime_keys.items()},
+            }))
         return sha256(canonical_json({
             "domain": "agent-release-lab/trust/v1",
             "actors": [
@@ -127,8 +152,18 @@ class LocalTrust(Record):
 
     @model_validator(mode="after")
     def unique_credentials(self) -> Self:
-        if any(len({getattr(actor, field) for actor in self.actors}) != len(self.actors)
-               for field in ("id", "token_digest")):
+        if self.shared is None:
+            if any(actor.token_digest is None or actor.credentials for actor in self.actors):
+                raise ValueError("Local actors require one token digest")
+            digests = [actor.token_digest for actor in self.actors]
+        else:
+            if any(actor.token_digest is not None or not actor.credentials for actor in self.actors):
+                raise ValueError("Shared actors require expiring credentials only")
+            if (self.shared.producers.keys() != self.producer_keys.keys()
+                    or self.shared.verifiers.keys() != self.runtime_keys.keys()):
+                raise ValueError("Every active signer requires explicit agent scopes")
+            digests = [item.token_digest for actor in self.actors for item in actor.credentials]
+        if len({actor.id for actor in self.actors}) != len(self.actors) or len(set(digests)) != len(digests):
             raise ValueError("Actor IDs and token digests must be unique")
         keys = [*self.producer_keys.values(), *self.runtime_keys.values()]
         if len(set(keys)) != len(keys):
