@@ -102,6 +102,7 @@ class DeploymentGate:
             trust = governance._trust_revision(db)
             if trust is not None:
                 details.update(trust_fingerprint=trust["fingerprint"], trust_generation=trust["generation"])
+            governance._require_session(actor, trust)
             reason = None
             actor_record = governance.actors.get(actor)
             if trust is None or trust["fingerprint"] != governance.trust_fingerprint:

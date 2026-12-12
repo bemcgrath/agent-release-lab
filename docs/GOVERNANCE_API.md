@@ -2,6 +2,8 @@
 
 The local server exposes governance under `/v1/governance`. The existing Phase 1 registry endpoints still register manifests, suites, and evidence. Governed releases require a schema 2 manifest with structured scope, an accountable owner, an active baseline and policy, independently signed runtime claims, and authenticated evidence.
 
+For the opt-in [trust and audit lab](SHARED_TRUST.md), follow its protected registration, credential expiry and offline archive requirements in addition to the local setup below.
+
 ## Configure local identities and signing keys
 
 Set `AGENT_RELEASE_LAB_TRUST` to the path of a local UTF-8 JSON configuration file before starting the server. The server reads the file at startup. Keep it outside the repository with access limited to the local operator. The default configuration grants no governance access. Continue to bind the service to loopback.
@@ -12,7 +14,7 @@ Set `AGENT_RELEASE_LAB_TRUST` to the path of a local UTF-8 JSON configuration fi
 | `producer_keys` | Map from evidence producer ID to its 32-byte HMAC key encoded as 64 lowercase hex characters |
 | `runtime_keys` | Map from runtime verifier ID to its separately issued 32-byte HMAC key encoded as 64 lowercase hex characters |
 
-Use distinct, random credentials and signing keys. An actor's client sends `Authorization: Bearer <token>`. Tokens identify actors independently of request bodies. Roles are `policy_admin`, `submitter`, `release`, and `security`. An agent-scoped administrator may set that agent's baseline and active policy. Any administrator with at least one grant may register a global policy revision. Policy lookup is available to authenticated actors. Assessments, active configuration, and audit history require an agent grant. Separate actor credentials represent separate accountable humans.
+Use distinct, random credentials and signing keys. An actor's client sends `Authorization: Bearer <token>`. Tokens identify actors independently of request bodies. Roles are `policy_admin`, `submitter`, `release`, `security` and `deployer`. An agent-scoped administrator may set that agent's baseline and active policy. Any administrator with at least one grant may register a global policy revision. Policy lookup is available to authenticated actors. Assessments, active configuration, and audit history require an agent grant. Separate actor credentials represent separate accountable humans.
 
 Before starting governance for the first time or rotating credentials, run the operator command from the same working directory and with the same database and trust configuration environment variables as the server.
 

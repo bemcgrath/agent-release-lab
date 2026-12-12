@@ -14,10 +14,20 @@ from ..identity import canonical_json, sha256
 from ..registry import RecordConflict, RecordMissing, Registry
 from .models import (
     TIERS, Activation, ApprovalRequest, AssessmentRequest, Bootstrap, EvidenceReport, LocalTrust,
-    OwnershipAssignment, runtime_signature_payload, signature_matches,
+    OwnershipAssignment, evidence_signature_payload, runtime_signature_payload, signature_matches,
 )
 from .policy import Policy
 from .selection import authentic_proof, check_control, select_evidence, valid_rerun
+
+
+class Principal(str):
+    """Only the stable ID is serialized. Recheck the session inside each transaction."""
+
+    def __new__(cls, name, expires_at, revision):
+        principal = super().__new__(cls, name)
+        principal.expires_at = expires_at
+        principal.revision = revision
+        return principal
 
 
 class Unauthorized(PermissionError):
@@ -62,6 +72,9 @@ class Governance:
                 CREATE TABLE IF NOT EXISTS governance_trust_revisions (
                     generation INTEGER PRIMARY KEY, fingerprint TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS protected_registration (
+                    singleton INTEGER PRIMARY KEY CHECK(singleton = 1)
+                );
                 CREATE TABLE IF NOT EXISTS governance_owners (
                     agent_id TEXT PRIMARY KEY NOT NULL, owner_id TEXT NOT NULL, revision INTEGER NOT NULL
                 );
@@ -89,6 +102,10 @@ class Governance:
         with self.registry.transaction(write=True) as db:
             current = self._trust_revision(db)
             if current is None or current["fingerprint"] != self.trust_fingerprint:
+                if self.trust.shared:
+                    db.execute("INSERT OR IGNORE INTO protected_registration VALUES (1)")
+                elif db.execute("SELECT 1 FROM protected_registration").fetchone():
+                    raise RecordConflict("Protected registries cannot revert to anonymous intake")
                 generation = 1 if current is None else current["generation"] + 1
                 db.execute("INSERT INTO governance_trust_revisions VALUES (?, ?)", (generation, self.trust_fingerprint))
                 self._audit(db, None, "trust_configuration_activated", "local-operator", self.clock(), {
@@ -104,16 +121,30 @@ class Governance:
         ).fetchone()
         return {"fingerprint": row[0], "generation": row[1]} if row else None
 
-    def _require_current_trust(self, db):
+    def _require_session(self, actor, revision):
+        if self.trust.shared and (not isinstance(actor, Principal)
+                                  or actor.revision != revision or self.clock() >= actor.expires_at):
+            raise Unauthorized("A current human credential is required")
+
+    def _require_current_trust(self, db, actor=None):
         revision = self._trust_revision(db)
         if revision is None or revision["fingerprint"] != self.trust_fingerprint:
             raise RecordConflict("Server trust configuration is stale")
+        if actor is not None:
+            self._require_session(actor, revision)
         return revision
 
     def authenticate(self, token: str) -> str:
         provided = sha256(token.encode("utf-8"))
         for actor in self.actors.values():
-            if hmac.compare_digest(actor.token_digest, provided):
+            for item in actor.credentials:
+                if hmac.compare_digest(item.token_digest, provided):
+                    with self.registry.transaction() as db:
+                        revision = self._require_current_trust(db)
+                        principal = Principal(actor.id, item.expires_at, revision)
+                        self._require_session(principal, revision)
+                        return principal
+            if actor.token_digest and hmac.compare_digest(actor.token_digest, provided):
                 with self.registry.transaction() as db:
                     self._require_current_trust(db)
                     return actor.id
@@ -150,7 +181,7 @@ class Governance:
                 if suite.checks.get(control.check_id) != revision:
                     raise GovernanceInputError("Accepted suite does not contain the configured check revision")
         with self.registry.transaction(write=True) as db:
-            self._require_current_trust(db)
+            self._require_current_trust(db, actor_id)
             cursor = db.execute(
                 "INSERT INTO governance_policies VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
                 (fingerprint, policy.id, policy.revision, payload),
@@ -180,9 +211,9 @@ class Governance:
             raise RecordConflict("Stored policy fingerprint mismatch")
         return policy
 
-    def get_policy(self, fingerprint: str) -> Policy:
+    def get_policy(self, fingerprint: str, actor_id=None) -> Policy:
         with self.registry.transaction() as db:
-            self._require_current_trust(db)
+            self._require_current_trust(db, actor_id)
             return self._get_policy(db, fingerprint)
 
     @staticmethod
@@ -195,7 +226,7 @@ class Governance:
     def owner(self, actor_id, agent_id):
         self._require_access(actor_id, agent_id)
         with self.registry.transaction() as db:
-            self._require_current_trust(db)
+            self._require_current_trust(db, actor_id)
             owner = self._owner(db, agent_id)
         if owner is None:
             raise RecordMissing("Agent has no accountable owner")
@@ -206,7 +237,7 @@ class Governance:
         if assignment.owner_id not in self.actors:
             raise GovernanceInputError("Owner must be a configured human identity")
         with self.registry.transaction(write=True) as db:
-            self._require_current_trust(db)
+            self._require_current_trust(db, actor_id)
             prior = self._owner(db, agent_id)
             if prior and prior["owner_id"] == assignment.owner_id:
                 return prior
@@ -225,7 +256,7 @@ class Governance:
     def bootstrap(self, actor_id: str, agent_id: str, request: Bootstrap) -> dict:
         self._require_role(actor_id, "policy_admin", agent_id)
         with self.registry.transaction(write=True) as db:
-            revision = self._require_current_trust(db)
+            revision = self._require_current_trust(db, actor_id)
             owner = self._owner(db, agent_id)
             if owner is None:
                 raise RecordConflict("Assign an accountable owner before bootstrap")
@@ -290,7 +321,7 @@ class Governance:
     def active(self, actor_id: str, agent_id: str) -> dict:
         self._require_access(actor_id, agent_id)
         with self.registry.transaction() as db:
-            self._require_current_trust(db)
+            self._require_current_trust(db, actor_id)
             active = self._active(db, agent_id)
         if active is None:
             raise RecordMissing("Agent has no active policy")
@@ -299,7 +330,7 @@ class Governance:
     def activate(self, actor_id: str, agent_id: str, activation: Activation) -> dict:
         self._require_role(actor_id, "policy_admin", agent_id)
         with self.registry.transaction(write=True) as db:
-            self._require_current_trust(db)
+            self._require_current_trust(db, actor_id)
             if self._owner(db, agent_id) is None:
                 raise RecordConflict("Assign an accountable owner before policy activation")
             self._get_policy(db, activation.policy_fingerprint)
@@ -344,6 +375,8 @@ class Governance:
         if attestation is None:
             return None, {}, "runtime_attestation_missing"
         statement = attestation.statement
+        if self.trust.shared and candidate.agent_id not in self.trust.shared.verifiers.get(statement.verifier, []):
+            return None, {}, "runtime_attestation_untrusted"
         if statement.candidate_fingerprint != candidate.fingerprint or not signature_matches(
             self.trust.runtime_keys.get(statement.verifier), policy.runtime_verifier_keys.get(statement.verifier),
             runtime_signature_payload(statement), attestation.signature,
@@ -369,6 +402,42 @@ class Governance:
         }
         return max((match["tier"] for match in matches.values()), key=TIERS.index), matches, None
 
+    def authorize_registration(self, db, principal, agent=None):
+        self._require_current_trust(db, principal)
+        if agent is not None:
+            self._require_role(principal, "submitter", agent)
+        elif not self.actors[principal].grants.get("policy_admin"):
+            raise Unauthorized("Suite registration requires a policy administrator")
+
+    @staticmethod
+    def _accepted_producer(policy, record):
+        return any(
+            control.check_id == record.check_id
+            and record.producer in control.producers
+            and control.accepted_suites.get(record.suite_fingerprint) == record.check_revision
+            for control in policy.controls.values()
+        )
+
+    def authorize_upload(self, db, record, signature):
+        revision = self._require_current_trust(db)
+        agent = self.registry.get_manifest(record.candidate_fingerprint).agent_id
+        active = self._active(db, agent)
+        if not active or not signature or not signature.isascii():
+            raise Unauthorized("An active policy and signed evidence are required")
+        policy = self._get_policy(db, active["policy_fingerprint"])
+        if (agent not in self.trust.shared.producers.get(record.producer, [])
+                or not self._accepted_producer(policy, record)
+                or not signature_matches(self.trust.producer_keys.get(record.producer),
+                                         policy.producer_keys.get(record.producer),
+                                         evidence_signature_payload(record), signature)):
+            raise Unauthorized("Untrusted evidence submission")
+        if not db.execute("SELECT 1 FROM evidence WHERE id=?", (record.id,)).fetchone():
+            self._audit(db, agent, "evidence_registered", record.producer, self.clock(), {
+                "record_fingerprint": record.fingerprint, "evidence_id": record.id,
+                "candidate_fingerprint": record.candidate_fingerprint, "policy_fingerprint": policy.fingerprint,
+                "trust_generation": revision["generation"],
+            })
+
     def report_evidence(self, report: EvidenceReport) -> dict:
         with self.registry.transaction(write=True) as db:
             trust_revision = self._require_current_trust(db)
@@ -378,12 +447,9 @@ class Governance:
             if active is None:
                 raise RecordConflict("Evidence reports require an active policy")
             policy = self._get_policy(db, active["policy_fingerprint"])
-            if not any(
-                control.check_id == record.check_id
-                and record.producer in control.producers
-                and control.accepted_suites.get(record.suite_fingerprint) == record.check_revision
-                for control in policy.controls.values()
-            ) or not authentic_proof(record, report, policy, self.trust):
+            if not self._accepted_producer(policy, record) or not authentic_proof(
+                record, report, policy, self.trust, candidate.agent_id
+            ):
                 raise Unauthorized("Evidence report is not authenticated for an accepted control")
             now = self.clock()
             if report.supersedes:
@@ -487,7 +553,7 @@ class Governance:
         evidence_records, reasons, references = select_evidence(self.registry, db, request, policy, controls)
         result["evidence"] = references
         for control_id in controls:
-            reasons.extend(check_control(policy, control_id, evidence_records, self.trust, now))
+            reasons.extend(check_control(policy, control_id, evidence_records, self.trust, now, candidate.agent_id))
         result["reasons"] = reasons
         if all(reason["code"] in {"control_passed", "evidence_superseded"} for reason in reasons):
             result["eligibility"] = "eligible"
@@ -495,7 +561,7 @@ class Governance:
 
     def assess(self, actor_id: str, request: AssessmentRequest) -> dict:
         with self.registry.transaction(write=True) as db:
-            self._require_current_trust(db)
+            self._require_current_trust(db, actor_id)
             candidate = self.registry.get_manifest(request.candidate_fingerprint)
             agent = candidate.agent_id
             self._require_role(actor_id, "submitter", agent)
@@ -567,14 +633,14 @@ class Governance:
 
     def read_assessment(self, db: Connection, actor_id: str, assessment_id: str) -> tuple[dict, int]:
         """Authorize a read or related write in the caller's existing transaction."""
-        trust = self._require_current_trust(db)
+        trust = self._require_current_trust(db, actor_id)
         agent, submitter, generation, _, decision = self._assessment(db, assessment_id)
         self._require_access(actor_id, agent)
         return self._view(db, assessment_id, agent, submitter, generation, decision), trust["generation"]
 
     def inventory(self, actor_id: str) -> list[dict]:
         with self.registry.transaction() as db:
-            self._require_current_trust(db)
+            self._require_current_trust(db, actor_id)
             actor = self.actors.get(actor_id)
             if actor is None:
                 raise Unauthorized("Unknown actor")
@@ -587,7 +653,7 @@ class Governance:
     def release_history(self, actor_id: str, agent_id: str) -> dict:
         self._require_access(actor_id, agent_id)
         with self.registry.transaction() as db:
-            self._require_current_trust(db)
+            self._require_current_trust(db, actor_id)
             candidates = self.registry.manifest_history(db, agent_id)
             def summary(assessment_id, submitter, generation, stored):
                 view = self._view(db, assessment_id, agent_id, submitter, generation, json.loads(stored))
@@ -616,7 +682,7 @@ class Governance:
 
     def decide(self, actor_id: str, assessment_id: str, approval: ApprovalRequest) -> dict:
         with self.registry.transaction(write=True) as db:
-            trust_revision = self._require_current_trust(db)
+            trust_revision = self._require_current_trust(db, actor_id)
             agent, submitter, generation, request, decision = self._assessment(db, assessment_id)
             self._require_role(actor_id, approval.role, agent)
             if actor_id == submitter or approval.role not in decision["required_roles"]:
@@ -678,7 +744,7 @@ class Governance:
     def audit(self, actor_id: str, agent_id: str, after_id: int = 0) -> list[dict]:
         self._require_access(actor_id, agent_id)
         with self.registry.transaction() as db:
-            self._require_current_trust(db)
+            self._require_current_trust(db, actor_id)
             return [
                 {"id": identifier, "agent_id": agent, "event": event, "actor": actor,
                  "occurred_at": timestamp, "details": json.loads(details)}

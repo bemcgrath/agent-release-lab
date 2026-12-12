@@ -97,10 +97,21 @@ class Registry:
                 })
         return manifests
 
-    def register_manifest(self, manifest: Manifest) -> str:
+    @contextmanager
+    def _registration(self, authorize):
+        # Read the persistent latch under the same writer lock as the insert.
+        with self.transaction(write=True) as db:
+            if authorize is not None:
+                authorize(db)
+            elif (db.execute("SELECT 1 FROM sqlite_master WHERE name='protected_registration'").fetchone()
+                  and db.execute("SELECT 1 FROM protected_registration").fetchone()):
+                raise RecordConflict("Protected registry requires authenticated registration")
+            yield db
+
+    def register_manifest(self, manifest: Manifest, *, authorize=None) -> str:
         payload = Manifest.from_json(manifest.canonical_bytes()).canonical_bytes()
         fingerprint = sha256(payload)
-        with self._connect() as connection:
+        with self._registration(authorize) as connection:
             connection.execute(
                 "INSERT INTO manifests VALUES (?, ?) ON CONFLICT DO NOTHING", (fingerprint, payload)
             )
@@ -123,10 +134,10 @@ class Registry:
             raise RecordConflict(f"Stored manifest fingerprint differs from {fingerprint}")
         return manifest
 
-    def register_suite(self, suite: EvaluationSuite) -> str:
+    def register_suite(self, suite: EvaluationSuite, *, authorize=None) -> str:
         payload = EvaluationSuite.from_json(suite.canonical_bytes()).canonical_bytes()
         fingerprint = sha256(payload)
-        with self._connect() as connection:
+        with self._registration(authorize) as connection:
             connection.execute(
                 "INSERT INTO suites VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
                 (fingerprint, suite.id, suite.revision, payload),
@@ -151,14 +162,14 @@ class Registry:
             raise RecordConflict(f"Stored suite fingerprint differs from {fingerprint}")
         return suite
 
-    def register_evidence(self, evidence: Evidence, artifact: bytes) -> str:
+    def register_evidence(self, evidence: Evidence, artifact: bytes, *, authorize=None) -> str:
         evidence = Evidence.from_json(evidence.canonical_bytes())
         candidate = self.get_manifest(evidence.candidate_fingerprint)
         suite = self.get_suite(evidence.suite_fingerprint)
         verify_evidence(evidence, candidate_fingerprint=candidate.fingerprint, suite=suite, artifact=artifact)
         payload = evidence.canonical_bytes()
         fingerprint = sha256(payload)
-        with self._connect() as connection:
+        with self._registration(authorize) as connection:
             connection.execute(
                 "INSERT INTO evidence VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
                 (evidence.id, evidence.candidate_fingerprint, evidence.suite_fingerprint,
