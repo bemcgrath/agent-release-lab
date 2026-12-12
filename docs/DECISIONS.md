@@ -79,3 +79,9 @@
 
 - Keep scoped deployment authorization separate from human approval. Use a fixed fictional target and an agent-scoped deployer. Deny issuance and consumption to anyone who approved the assessment, including actors with both roles. Bind each five-minute grant to the issuer, approved assessment, exact candidate, and target. Pre-Phase-5 trust configurations remain readable and grant no deployer role by default.
 - Reuse the deterministic assessment inside the writer transaction at issuance and consumption. Require fresh approval when current inputs differ, including after a trust change or bootstrap transition. Store the single simulated initiation and its audit event atomically, without an external deployment call.
+
+## Phase 5 closeout
+
+- [PR #10](https://github.com/bemcgrath/agent-release-lab/pull/10) completed [local deployment authorization](GOVERNANCE_API.md#local-deployment-grants). Historical approval alone cannot initiate deployment. A separate deployer must pass current checks at issuance and consumption. The response preserves the approved assessment ID across reassessment.
+- The single-use guarantee covers one simulated initiation per grant within SQLite. Shared use still requires verified identities, managed keys and independent audit verification. Real deployment would also require a way to recover safely if an external action succeeds but recording its outcome fails.
+- Keep deployment simulated while evaluating the [Phase 6 proposal](ROADMAP.md#phase-6-proposal). Independent human grading and held-out evaluation remain separate research work.
