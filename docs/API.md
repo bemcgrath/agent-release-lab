@@ -2,6 +2,8 @@
 
 Run the server using the [Windows setup](../README.md#run-locally-on-windows). The registry opens `agent-release-lab.sqlite3` in the starting directory on the first registry request. Set `AGENT_RELEASE_LAB_DB` before startup to use a different SQLite file. Use a local, loopback-bound service with synthetic data.
 
+The default loopback profile accepts anonymous registry writes. The [protected profile](SHARED_TRUST.md#registration-and-signature-checks) adds authentication to manifest, suite and evidence registration.
+
 ## Requests and responses
 
 Send UTF-8 JSON with `Content-Type: application/json` for POST requests. The API reads the raw body and applies the same strict parser as the Python contracts. Duplicate keys at any depth, unknown fields, unsupported versions, and ambiguous scalar types are rejected. The encoded JSON body may be at most 8 MiB. Evidence bytes use standard padded base64 inside JSON.

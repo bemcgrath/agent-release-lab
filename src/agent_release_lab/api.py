@@ -59,7 +59,9 @@ def _json_body(model: type[RecordType]) -> Callable[[Request], Awaitable[RecordT
     return parse
 
 
-def configure_registry_routes(app: FastAPI, database_path: Path) -> None:
+def configure_registry_routes(app: FastAPI, database_path: Path, governance, actor) -> None:
+    registration = actor if actor is not None else Depends(lambda: None)
+
     @lru_cache(maxsize=1)
     def registry() -> Registry:
         return Registry(database_path)
@@ -78,8 +80,12 @@ def configure_registry_routes(app: FastAPI, database_path: Path) -> None:
         app.add_exception_handler(error_type, registry_error)
 
     @app.post("/v1/manifests")
-    def register_manifest(manifest: Annotated[Manifest, Depends(_json_body(Manifest))]):
-        return {"fingerprint": registry().register_manifest(manifest)}
+    def register_manifest(manifest: Annotated[Manifest, Depends(_json_body(Manifest))],
+                          principal=registration):
+        check = None
+        if actor is not None:
+            check = lambda db: governance().authorize_registration(db, principal, manifest.agent_id)
+        return {"fingerprint": registry().register_manifest(manifest, authorize=check)}
 
     @app.get("/v1/manifests/{fingerprint}")
     def get_manifest(fingerprint: Digest):
@@ -87,10 +93,14 @@ def configure_registry_routes(app: FastAPI, database_path: Path) -> None:
         return {"fingerprint": fingerprint, "record": manifest.model_dump(mode="json")}
 
     @app.post("/v1/suites")
-    def register_suite(suite: Annotated[EvaluationSuite, Depends(_json_body(EvaluationSuite))]):
+    def register_suite(suite: Annotated[EvaluationSuite, Depends(_json_body(EvaluationSuite))],
+                       principal=registration):
         if suite.schema_version != 1:
             raise HTTPException(422, "Suite registration requires schema_version 1")
-        return {"fingerprint": registry().register_suite(suite)}
+        check = None
+        if actor is not None:
+            check = lambda db: governance().authorize_registration(db, principal)
+        return {"fingerprint": registry().register_suite(suite, authorize=check)}
 
     @app.get("/v1/suites/{fingerprint}")
     def get_suite(fingerprint: Digest):
@@ -98,7 +108,8 @@ def configure_registry_routes(app: FastAPI, database_path: Path) -> None:
         return {"fingerprint": fingerprint, "record": suite.model_dump(mode="json")}
 
     @app.post("/v1/evidence")
-    def register_evidence(submission: Annotated[EvidenceSubmission, Depends(_json_body(EvidenceSubmission))]):
+    def register_evidence(request: Request,
+                          submission: Annotated[EvidenceSubmission, Depends(_json_body(EvidenceSubmission))]):
         if "schema_version" not in submission.record.model_fields_set:
             raise HTTPException(422, "Evidence registration requires schema_version 1")
         try:
@@ -107,7 +118,14 @@ def configure_registry_routes(app: FastAPI, database_path: Path) -> None:
             raise HTTPException(422, "Invalid base64 artifact") from error
         if b64encode(artifact).decode("ascii") != submission.artifact_base64:
             raise HTTPException(422, "Invalid base64 artifact")
-        fingerprint = registry().register_evidence(submission.record, artifact)
+        check = None
+        if actor is not None:
+            service = governance()
+            signatures = request.headers.getlist("X-Producer-Signature")
+            if len(signatures) != 1:
+                raise HTTPException(403, "One producer signature required")
+            check = lambda db: service.authorize_upload(db, submission.record, signatures[0])
+        fingerprint = registry().register_evidence(submission.record, artifact, authorize=check)
         return {"id": submission.record.id, "fingerprint": fingerprint}
 
     @app.get("/v1/evidence")

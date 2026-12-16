@@ -8,18 +8,18 @@
 | 3. Advisory review and UI | Add a provider adapter, deterministic fake, immutable snapshots, validated findings with citations, and a local dashboard with a Ledger Finch demo. | Provider failure and malicious advice leave deterministic assessment and human approval available. Unsupported citations are rejected. All Phase 2 regressions and the advisory tests pass on Windows and Linux. The credential-free demo distinguishes eligibility, historical approval, and unevaluated deployment authorization. |
 | 4. Comparative experiments | Version synthetic cases and labels, add the experiment runner and an independent secondary reviewer. | Run all four arms against common fixtures, publish the seven requested metrics and replay metadata, and verify mandatory gate invariants in C and D. |
 | 5. Local deployment authorization | Add an authenticated deterministic deployment gate for a simulated local target. Revalidate the exact candidate and historical approval against current policy, baseline, ownership, trust, approver scopes, signed runtime claims, and authoritative evidence. Issue a short-lived, single-use grant bound to the candidate and target. Audit issuance, denial, and consumption. | Require a fresh assessment and applicable human approvals when decision inputs change. Deny stale or unverifiable evidence, revoked trust, unauthorized callers, expired grants, and candidate or target mismatches. Recheck current inputs at consumption and serialize consumption with simulated deployment initiation so concurrent replay permits at most one initiation. Verify audit reconstruction and Windows and Linux regressions without paid calls. |
-| 6. Trust and audit for shared use (proposed) | Verify human and service identities, manage signing key rotation and revocation, and independently verify audit history. | Meet the [proposed acceptance criteria](#phase-6-proposal) using synthetic identities and the local simulator. |
+| 6. Trust and audit for shared use | Verify human and service identities, manage signing key rotation and revocation, and independently verify audit history. | Meet the [acceptance criteria](#phase-6-trust-and-audit) using synthetic identities and the local simulator. |
 
-## Phase 6 proposal
+## Phase 6 trust and audit
 
 Test the trust assumptions in the [security model](SECURITY_MODEL.md) locally. Keep the [deployment gate](GOVERNANCE_POLICY.md#local-deployment-authorization) limited to `local-simulator`. Shared deployment and real external actions remain out of scope.
 
-### Proposed acceptance criteria
+### Acceptance criteria
 
 - **Human identity.** Map verified identities to stable principals and agent scopes. Reject expired or unverifiable credentials. Two credentials for one person cannot satisfy separate approval roles or let that person deploy their own approval.
-- **Producer and verifier identity.** Authenticate evidence submissions and runtime attestations independently of artifact hashes. Reject forged, out-of-scope or mismatched claims even when the artifact digest is valid. Prevent anonymous registration from bypassing these checks in the proposed shared-use configuration.
+- **Producer and verifier identity.** Authenticate evidence submissions and runtime attestations independently of artifact hashes. Reject forged, out-of-scope or mismatched claims even when the artifact digest is valid. Prevent anonymous registration from bypassing these checks in the protected local profile.
 - **Rotation and revocation.** Test planned key rollover and emergency revocation separately. Retain historical verification material. Recheck current trust at decision time so stale processes, pending approvals and unused grants cannot exercise revoked authority.
 - **Audit integrity.** Verify ordered events against checkpoints held outside the registry under separate control. Detect edits, gaps, reordering and rollback through the latest checkpoint. Report any unverified tail and fail verification when the checkpoint is missing or invalid. Reconstruct the actor, policy, evidence and decision without recording secrets.
 - **Regression coverage.** Exercise these cases on Windows and Linux with synthetic credentials and local test doubles. Preserve deterministic blocking, separate human approval, advisory isolation and single-use grant consumption without paid calls.
 
-Before implementation, choose the identity and key custody model, define how rotation affects earlier evidence, and specify checkpoint frequency and behavior during verification outages.
+See the [trust and audit lab](SHARED_TRUST.md) for operator responsibilities, rollover behavior and checkpoint procedures.

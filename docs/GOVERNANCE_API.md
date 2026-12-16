@@ -2,6 +2,8 @@
 
 The local server exposes governance under `/v1/governance`. The existing Phase 1 registry endpoints still register manifests, suites, and evidence. Governed releases require a schema 2 manifest with structured scope, an accountable owner, an active baseline and policy, independently signed runtime claims, and authenticated evidence.
 
+For the opt-in [trust and audit lab](SHARED_TRUST.md), follow its protected registration, credential expiry and offline archive requirements in addition to the local setup below.
+
 ## Configure local identities and signing keys
 
 Set `AGENT_RELEASE_LAB_TRUST` to the path of a local UTF-8 JSON configuration file before starting the server. The server reads the file at startup. Keep it outside the repository with access limited to the local operator. The default configuration grants no governance access. Continue to bind the service to loopback.
@@ -12,7 +14,7 @@ Set `AGENT_RELEASE_LAB_TRUST` to the path of a local UTF-8 JSON configuration fi
 | `producer_keys` | Map from evidence producer ID to its 32-byte HMAC key encoded as 64 lowercase hex characters |
 | `runtime_keys` | Map from runtime verifier ID to its separately issued 32-byte HMAC key encoded as 64 lowercase hex characters |
 
-Use distinct, random credentials and signing keys. An actor's client sends `Authorization: Bearer <token>`. Tokens identify actors independently of request bodies. Roles are `policy_admin`, `submitter`, `release`, and `security`. An agent-scoped administrator may set that agent's baseline and active policy. Any administrator with at least one grant may register a global policy revision. Policy lookup is available to authenticated actors. Assessments, active configuration, and audit history require an agent grant. Separate actor credentials represent separate accountable humans.
+Use distinct, random credentials and signing keys. An actor's client sends `Authorization: Bearer <token>`. Tokens identify actors independently of request bodies. Roles are `policy_admin`, `submitter`, `release`, `security` and `deployer`. An agent-scoped administrator may set that agent's baseline and active policy. Any administrator with at least one grant may register a global policy revision. Policy lookup is available to authenticated actors. Assessments, active configuration, and audit history require an agent grant. Separate actor credentials represent separate accountable humans.
 
 Before starting governance for the first time or rotating credentials, run the operator command from the same working directory and with the same database and trust configuration environment variables as the server.
 
@@ -83,6 +85,6 @@ Grant the operator `"deployer": ["ledger-finch"]` in the server-owned trust file
 | `POST /v1/governance/agents/{agent_id}/deployment-grants` | `assessment_id`, `candidate_fingerprint`, `target` | HTTP 201 with `status: granted`, `grant_id`, `expires_at`, and the bound inputs |
 | `POST /v1/governance/agents/{agent_id}/deployment-grants/{grant_id}/consume` | `candidate_fingerprint`, `target` | HTTP 201 with `status: initiated`, `initiated_at`, the grant ID and the bound inputs |
 
-Use `local-simulator` as the target and the same scoped bearer identity on both requests. The grant ID is a reference and conveys no standalone authority. A missing or invalid bearer credential returns 401. Strict JSON validation failures return 422. For both issuance and consumption, the gate returns 403 when the actor lacks deployer scope (`deployer_scope_required`) or has approved the same assessment (`approver_cannot_deploy`). Other gate denials return 409. Deployment denials contain `status: denied` and a reason code. Examples include `historical_approval_required`, `current_gate_blocked`, `fresh_assessment_required`, and `grant_already_consumed`.
+Use `local-simulator` as the target and the same scoped bearer identity on both requests. The grant ID is a reference and conveys no standalone authority. A missing or invalid bearer credential returns 401. Strict JSON validation failures return 422. For both issuance and consumption, the gate returns 403 when the actor lacks deployer scope (`deployer_scope_required`) or has approved the same assessment (`approver_cannot_deploy`). If the session expires after authentication, the gate records `invalid_session` and returns 401 with a bearer challenge. A changed trust revision during the request produces `server_trust_stale` and 409. Both outcomes commit a `deployment_denied` event without issuing or consuming a grant. Other gate denials return 409. Deployment denials contain `status: denied` and a reason code. Examples include `historical_approval_required`, `current_gate_blocked`, `fresh_assessment_required`, and `grant_already_consumed`.
 
 Use the agent audit endpoint to inspect `deployment_grant_issued`, `deployment_denied`, and `deployment_grant_consumed` events. Authenticated, well-formed attempts that reach the gate generate an event. Authentication and request parsing failures are handled before the gate. Events identify the actor, binding and outcome, and retain current reassessment inputs and approvals when evaluation ran.

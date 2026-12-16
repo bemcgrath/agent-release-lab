@@ -19,7 +19,9 @@ class SelectedEvidence:
         return {"evidence_id": self.record.id, "record_fingerprint": self.record.fingerprint}
 
 
-def authentic_proof(record, proof, policy, trust):
+def authentic_proof(record, proof, policy, trust, agent=None):
+    if trust.shared and agent not in trust.shared.producers.get(record.producer, []):
+        return False
     if proof is None or proof.record_fingerprint != record.fingerprint:
         return False
     predecessor = proof.supersedes if isinstance(proof, EvidenceReport) else None
@@ -96,7 +98,7 @@ def select_evidence(registry: Registry, db, request, policy, controls):
     return records, findings, list(references.values())
 
 
-def check_control(policy, control_id, records, trust, now):
+def check_control(policy, control_id, records, trust, now, agent):
     control = policy.controls[control_id]
     relevant = [item for item in records if item.record.check_id == control.check_id]
     matching = {
@@ -116,7 +118,7 @@ def check_control(policy, control_id, records, trust, now):
         record, proof = item.record, item.proof
         if proof is None:
             code = "evidence_proof_missing"
-        elif record.producer not in control.producers or not authentic_proof(record, proof, policy, trust):
+        elif record.producer not in control.producers or not authentic_proof(record, proof, policy, trust, agent):
             code = "evidence_producer_untrusted"
         elif record.executed_at > now:
             code = "evidence_from_future"
