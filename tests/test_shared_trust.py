@@ -5,7 +5,7 @@ import hmac
 import json
 from concurrent.futures import ThreadPoolExecutor
 from base64 import b64encode
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -183,8 +183,8 @@ def test_signer_agent_scope_and_emergency_revocation(tmp_path, kind, signer, cod
     assert revoked.decide(session(revoked, "release"), pending["assessment_id"],
                           approval("release"))["authorization"] == "stale"
     body = DeploymentBinding(candidate_fingerprint=request.candidate_fingerprint, target=TARGET)
-    with pytest.raises(Unauthorized):
-        DeploymentGate(service).consume(deploy, AGENT, grant["grant_id"], body)
+    stale = DeploymentGate(service).consume(deploy, AGENT, grant["grant_id"], body)
+    assert stale == {"status": "denied", "reason": "server_trust_stale"}
     assert DeploymentGate(revoked).consume(session(revoked, "deploy"), AGENT, grant["grant_id"],
                                            body)["reason"] == "current_gate_blocked"
 
@@ -271,8 +271,8 @@ def test_shared_grant_single_use_and_credential_revocation(tmp_path):
     updated.activate_trust()
     with pytest.raises(Unauthorized):
         session(updated, "deploy")
-    with pytest.raises(Unauthorized):
-        DeploymentGate(updated).consume(actor, AGENT, unused["grant_id"], body)
+    stale = DeploymentGate(updated).consume(actor, AGENT, unused["grant_id"], body)
+    assert stale == {"status": "denied", "reason": "server_trust_stale"}
     new = session(updated, "new-deployer-token")
     assert DeploymentGate(updated).consume(new, AGENT, unused["grant_id"], body)["reason"] == "fresh_assessment_required"
 
@@ -311,3 +311,107 @@ def test_expiry_during_advice_cannot_persist_result_or_change_gate(tmp_path):
     alternate = session(service, "alternate")
     assert store.list(alternate, aid) == []
     assert service.get_assessment(alternate, aid) == assessment
+
+
+@pytest.mark.parametrize("operation", ["issue", "consume"])
+@pytest.mark.parametrize("failure,status,reason", [
+    ("expiry", 401, "invalid_session"), ("rotation", 409, "server_trust_stale"),
+])
+def test_deployment_session_changes_after_authentication(tmp_path, monkeypatch, operation, failure, status, reason):
+    service, request, _, _, clock = start(tmp_path)
+    result = assess(service, request)
+    service.decide(session(service, "release"), result["assessment_id"], approval("release"))
+    gate = DeploymentGate(service)
+    path = f"/v1/governance/agents/{AGENT}/deployment-grants"
+    payload = binding(result).model_dump()
+    grant_id = None
+    if operation == "consume":
+        grant_id = gate.issue(session(service, "deploy"), AGENT, binding(result))["grant_id"]
+        path += f"/{grant_id}/consume"
+        payload.pop("assessment_id")
+
+    authenticate = service.authenticate
+
+    def change_after_auth(token_value):
+        principal = authenticate(token_value)
+        if failure == "expiry":
+            clock[0] = principal.expires_at
+        else:
+            data = config()
+            data["actors"][-1]["credentials"] = [credential("replacement")]
+            Governance(service.registry, LocalTrust.model_validate(data), service.clock).activate_trust()
+        return principal
+
+    monkeypatch.setattr(service, "authenticate", change_after_auth)
+    monkeypatch.setattr(api, "Governance", lambda registry, trust: service)
+
+    async def attempt():
+        app = create_app(service.registry.path, trust=service.trust)
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            response = await client.post(path, json=payload, headers={"Authorization": "Bearer " + token("deploy")})
+            assert response.status_code == status
+            assert response.json() == {"status": "denied", "reason": reason}
+            if status == 401:
+                assert response.headers["www-authenticate"] == "Bearer"
+
+    asyncio.run(attempt())
+    with service.registry.transaction() as db:
+        events = db.execute("SELECT actor, details FROM governance_audit WHERE event='deployment_denied'").fetchall()
+        assert len(events) == 1 and events[0][0] == "deploy"
+        details = json.loads(events[0][1])
+        assert details["operation"] == operation and details["reason"] == reason
+        assert details["grant_id"] == grant_id and details["candidate_fingerprint"] == request.candidate_fingerprint
+        assert db.execute("SELECT COUNT(*) FROM deployment_grants").fetchone()[0] == int(operation == "consume")
+        assert not db.execute("SELECT 1 FROM simulated_deployments").fetchone()
+
+
+def test_equivalent_expiry_with_different_archive_fingerprint_stops_activation(tmp_path, monkeypatch):
+    data = config()
+    original = LocalTrust.model_validate(data)
+    item = data["actors"][0]["credentials"][0]
+    item["expires_at"] = item["expires_at"].astimezone(timezone(timedelta(hours=1)))
+    other = LocalTrust.model_validate(data)
+    assert original == other and original.fingerprint != other.fingerprint
+    path = tmp_path / "active.json"
+    path.write_bytes(original.canonical_bytes())
+    archive = tmp_path / (original.fingerprint + ".trust-archive")
+    archive.write_bytes(other.canonical_bytes())
+    database = tmp_path / "registry.sqlite3"
+    monkeypatch.setenv("AGENT_RELEASE_LAB_TRUST", str(path))
+    monkeypatch.setenv("AGENT_RELEASE_LAB_TRUST_ARCHIVE", str(tmp_path))
+    monkeypatch.setenv("AGENT_RELEASE_LAB_DB", str(database))
+    monkeypatch.setattr("sys.argv", ["trust", "activate"])
+    with pytest.raises(SystemExit) as stopped:
+        trust_cli.main()
+    assert stopped.value.code != 0 and not database.exists()
+    assert archive.read_bytes() == other.canonical_bytes()
+
+
+def test_upload_proof_survives_rotation_without_becoming_assessment_evidence(tmp_path):
+    service, request, _, _, _ = start(tmp_path)
+    archive_trust(tmp_path, service.trust)
+    record, artifact = service.registry.get_evidence("synthetic-regression")
+    upload = Evidence.from_json(canonical_json(record.model_dump(mode="json") | {"id": "upload-only"}))
+    mac = hmac.digest(EVIDENCE_KEY, evidence_signature_payload(upload), "sha256").hex()
+    for _ in range(2):
+        service.registry.register_evidence(
+            upload, artifact, authorize=lambda db: service.authorize_upload(db, upload, mac))
+    result = assess(service, request)
+    assert result["eligibility"] == "blocked"
+    assert any(r["code"] == "evidence_proof_missing" for r in result["reasons"])
+    events = service.audit(session(service, "release"), AGENT)
+    uploads = [e for e in events if e["event"] == "evidence_registered"]
+    assert len(uploads) == 1 and mac not in json.dumps(events)
+    data = config()
+    data["producer_keys"]["runner"] = sha256(b"replacement synthetic producer")
+    rotated = Governance(service.registry, LocalTrust.model_validate(data), service.clock)
+    rotated.activate_trust()
+    fingerprint = uploads[0]["details"]["trust_fingerprint"]
+    archived = LocalTrust.from_json((tmp_path / (fingerprint + ".trust-archive")).read_bytes())
+    assert rotated.verify_historical_upload(upload.id, archived)
+    assert not rotated.verify_historical_upload(upload.id, rotated.trust)
+    assert not rotated.verify_historical_upload(record.id, archived)
+    with service.registry.transaction(write=True) as db:
+        assert db.execute("SELECT signature FROM governance_upload_proofs").fetchall() == [(mac,)]
+        db.execute("UPDATE governance_upload_proofs SET signature=?", ("0" * 64,))
+    assert not rotated.verify_historical_upload(upload.id, archived)

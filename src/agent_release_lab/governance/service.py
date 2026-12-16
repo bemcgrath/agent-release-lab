@@ -34,6 +34,10 @@ class Unauthorized(PermissionError):
     """The actor lacks the required role or fails separation of duties."""
 
 
+class InvalidSession(Unauthorized):
+    """The previously presented credential is no longer valid."""
+
+
 class GovernanceInputError(ValueError):
     """A proposed policy or activation is inconsistent with registered records."""
 
@@ -94,6 +98,11 @@ class Governance:
                     id INTEGER PRIMARY KEY, agent_id TEXT, event TEXT NOT NULL,
                     actor TEXT NOT NULL, occurred_at TEXT NOT NULL, details BLOB NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS governance_upload_proofs (
+                    evidence_id TEXT PRIMARY KEY NOT NULL REFERENCES evidence(id) DEFERRABLE INITIALLY DEFERRED,
+                    audit_id INTEGER UNIQUE NOT NULL REFERENCES governance_audit(id),
+                    signature TEXT NOT NULL
+                );
                 CREATE INDEX IF NOT EXISTS governance_audit_agent ON governance_audit(agent_id, id);
             """)
 
@@ -122,9 +131,12 @@ class Governance:
         return {"fingerprint": row[0], "generation": row[1]} if row else None
 
     def _require_session(self, actor, revision):
-        if self.trust.shared and (not isinstance(actor, Principal)
-                                  or actor.revision != revision or self.clock() >= actor.expires_at):
-            raise Unauthorized("A current human credential is required")
+        if not self.trust.shared:
+            return
+        if not isinstance(actor, Principal) or self.clock() >= actor.expires_at:
+            raise InvalidSession("A current human credential is required")
+        if actor.revision != revision:
+            raise RecordConflict("Session trust generation is stale")
 
     def _require_current_trust(self, db, actor=None):
         revision = self._trust_revision(db)
@@ -432,11 +444,47 @@ class Governance:
                                          evidence_signature_payload(record), signature)):
             raise Unauthorized("Untrusted evidence submission")
         if not db.execute("SELECT 1 FROM evidence WHERE id=?", (record.id,)).fetchone():
-            self._audit(db, agent, "evidence_registered", record.producer, self.clock(), {
+            audit_id = self._audit(db, agent, "evidence_registered", record.producer, self.clock(), {
                 "record_fingerprint": record.fingerprint, "evidence_id": record.id,
                 "candidate_fingerprint": record.candidate_fingerprint, "policy_fingerprint": policy.fingerprint,
-                "trust_generation": revision["generation"],
+                "trust_generation": revision["generation"], "trust_fingerprint": revision["fingerprint"],
+                "proof_digest": sha256(bytes.fromhex(signature)),
             })
+            # The registry inserts the evidence row later in this same transaction.
+            db.execute("INSERT INTO governance_upload_proofs VALUES (?, ?, ?)", (record.id, audit_id, signature))
+
+    def verify_historical_upload(self, evidence_id: str, archived: LocalTrust) -> bool:
+        """Offline authentication only. Never supply these proofs to control selection."""
+        with self.registry.transaction() as db:
+            row = db.execute(
+                """SELECT p.signature, a.agent_id, a.actor, a.details
+                   FROM governance_upload_proofs p JOIN governance_audit a ON a.id=p.audit_id
+                   WHERE p.evidence_id=? AND a.event='evidence_registered'""", (evidence_id,),
+            ).fetchone()
+            if row is None or not archived.shared:
+                return False
+            signature, agent, producer, raw = row
+            if not isinstance(signature, str) or not signature.isascii():
+                return False
+            try:
+                details = json.loads(raw)
+                record, _ = self.registry.get_evidence(evidence_id)
+                candidate = self.registry.get_manifest(record.candidate_fingerprint)
+                policy = self._get_policy(db, details["policy_fingerprint"])
+            except (KeyError, TypeError, ValueError, RecordMissing, RecursionError):
+                return False
+            return (
+                details.get("trust_fingerprint") == archived.fingerprint
+                and details.get("evidence_id") == record.id
+                and details.get("record_fingerprint") == record.fingerprint
+                and details.get("candidate_fingerprint") == candidate.fingerprint
+                and agent == candidate.agent_id and producer == record.producer
+                and agent in archived.shared.producers.get(producer, [])
+                and self._accepted_producer(policy, record)
+                and signature_matches(archived.producer_keys.get(producer), policy.producer_keys.get(producer),
+                                      evidence_signature_payload(record), signature)
+                and sha256(bytes.fromhex(signature)) == details.get("proof_digest")
+            )
 
     def report_evidence(self, report: EvidenceReport) -> dict:
         with self.registry.transaction(write=True) as db:

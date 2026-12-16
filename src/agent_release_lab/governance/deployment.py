@@ -4,8 +4,8 @@ from datetime import datetime, timedelta
 from uuid import uuid4
 
 from ..identity import Digest, Identifier, Record
-from ..registry import RecordMissing
-from .service import Governance
+from ..registry import RecordConflict, RecordMissing
+from .service import Governance, InvalidSession
 
 TARGET = "local-simulator"
 GRANT_LIFETIME = timedelta(minutes=5)
@@ -89,6 +89,20 @@ class DeploymentGate:
     def consume(self, actor: str, agent: str, grant_id: str, binding: DeploymentBinding) -> dict:
         return self._authorize(actor, agent, binding, grant_id)
 
+    def _authority_denial(self, actor, agent, trust):
+        if trust is None or trust["fingerprint"] != self.governance.trust_fingerprint:
+            return "server_trust_stale"
+        try:
+            self.governance._require_session(actor, trust)
+        except InvalidSession:
+            return "invalid_session"
+        except RecordConflict:
+            return "server_trust_stale"
+        principal = self.governance.actors.get(actor)
+        if principal is None or not principal.has("deployer", agent):
+            return "deployer_scope_required"
+        return None
+
     def _authorize(self, actor, agent, binding, grant_id):
         governance = self.governance
         with self.registry.transaction(write=True) as db:
@@ -102,18 +116,11 @@ class DeploymentGate:
             trust = governance._trust_revision(db)
             if trust is not None:
                 details.update(trust_fingerprint=trust["fingerprint"], trust_generation=trust["generation"])
-            governance._require_session(actor, trust)
-            reason = None
-            actor_record = governance.actors.get(actor)
-            if trust is None or trust["fingerprint"] != governance.trust_fingerprint:
-                reason = "server_trust_stale"
-            elif actor_record is None or not actor_record.has("deployer", agent):
-                reason = "deployer_scope_required"
-            elif binding.target != TARGET:
+            reason = self._authority_denial(actor, agent, trust)
+            if reason is None and binding.target != TARGET:
                 reason = "unknown_target"
-            elif grant_id is None:
-                assessment_id = binding.assessment_id
-            else:
+            assessment_id = binding.assessment_id if grant_id is None else None
+            if reason is None and grant_id is not None:
                 grant = db.execute(
                     """SELECT actor, assessment_id, candidate_fingerprint, target, issued_at, expires_at
                        FROM deployment_grants WHERE id = ? AND agent_id = ?""", (grant_id, agent)

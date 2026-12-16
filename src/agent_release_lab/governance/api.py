@@ -17,7 +17,7 @@ from .models import (
     Activation, ApprovalRequest, AssessmentRequest, Bootstrap, EvidenceReport, LocalTrust, OwnershipAssignment,
 )
 from .policy import Policy
-from .service import Governance, GovernanceInputError, Unauthorized
+from .service import Governance, GovernanceInputError, InvalidSession, Unauthorized
 
 
 def configure_governance_routes(app: FastAPI, database_path: Path, trust: LocalTrust):
@@ -40,6 +40,10 @@ def configure_governance_routes(app: FastAPI, database_path: Path, trust: LocalT
         raise HTTPException(401, "Valid bearer credential required", headers={"WWW-Authenticate": "Bearer"})
 
     actor = Depends(auth)
+
+    @app.exception_handler(InvalidSession)
+    async def invalid_session(_request: Request, error: InvalidSession) -> JSONResponse:
+        return JSONResponse(status_code=401, content={"detail": str(error)}, headers={"WWW-Authenticate": "Bearer"})
 
     @app.exception_handler(Unauthorized)
     async def forbidden(_request: Request, error: Unauthorized) -> JSONResponse:
@@ -117,6 +121,8 @@ def configure_governance_routes(app: FastAPI, database_path: Path, trust: LocalT
 
     def deployment_response(result: dict):
         if result["status"] == "denied":
+            if result["reason"] == "invalid_session":
+                return JSONResponse(status_code=401, content=result, headers={"WWW-Authenticate": "Bearer"})
             status = 403 if result["reason"] in {"deployer_scope_required", "approver_cannot_deploy"} else 409
             return JSONResponse(status_code=status, content=result)
         return result

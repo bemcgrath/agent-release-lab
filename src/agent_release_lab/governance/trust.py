@@ -16,7 +16,7 @@ def archive_trust(directory: Path, trust: LocalTrust) -> None:
     try:
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
     except FileExistsError:
-        if LocalTrust.from_json(path.read_bytes()) != trust:
+        if LocalTrust.from_json(path.read_bytes()).fingerprint != trust.fingerprint:
             raise ValueError("Archive conflict")
     else:
         with os.fdopen(fd, "wb") as stream:
