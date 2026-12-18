@@ -7,7 +7,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from ..identity import canonical_json
+from ..identity import canonical_json, load_json
 from .contracts import Findings, ProviderReply, ReviewInput, Usage
 
 
@@ -114,8 +114,8 @@ class ChatCompletions:
         if len(raw) > 262144:
             raise ProviderFailure("response_too_large")
         try:
-            data = json.loads(raw)
-        except (ValueError, RecursionError):
+            data = load_json(raw)
+        except ValueError:
             raise ProviderFailure("invalid_response_envelope") from None
         try:
             usage = Usage(input_tokens=data["usage"]["prompt_tokens"],

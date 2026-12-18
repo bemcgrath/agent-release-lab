@@ -71,7 +71,7 @@ def main() -> int:
         provider = ChatCompletions(config.endpoint, environ.get("AGENT_RELEASE_LAB_REVIEWER_TOKEN"))
         reports = run_smoke(config, provider, args.input_usd_per_million, args.output_usd_per_million,
                             scenario=args.scenario)
-    except (OSError, ValueError, RecursionError):
+    except (OSError, ValueError):
         parser.error("Live smoke configuration or budget is invalid")
     print(json.dumps({"schema_version": 1, "scenarios": reports}, indent=2))
     return 0 if all(report["status"] == "completed" for report in reports) else 1

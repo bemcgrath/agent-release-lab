@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from ..comparison import compare_manifests
 from ..evidence import Evidence
-from ..identity import canonical_json, sha256
+from ..identity import canonical_json, load_json, sha256
 from ..registry import RecordConflict, RecordMissing, Registry
 from .models import (
     TIERS, Activation, ApprovalRequest, AssessmentRequest, Bootstrap, EvidenceReport, LocalTrust,
@@ -174,7 +174,7 @@ class Governance:
             raise RecordMissing("Unknown governance policy")
         try:
             policy = Policy.from_json(row[0])
-        except (ValueError, RecursionError) as error:
+        except ValueError as error:
             raise RecordConflict("Stored policy is invalid") from error
         if policy.fingerprint != fingerprint:
             raise RecordConflict("Stored policy fingerprint mismatch")
@@ -461,7 +461,7 @@ class Governance:
                 candidate_metadata=request.metadata or activation.baseline_metadata,
             )
             categories = {category for change in comparison.changes for category in change.categories}
-        except (RecordMissing, ValueError, RecursionError):
+        except (RecordMissing, ValueError):
             result["reasons"] = [{"code": "governance_baseline_unverifiable"}]
             return result
         result["baseline_policy_fingerprint"] = baseline_policy.fingerprint
@@ -521,7 +521,10 @@ class Governance:
         ).fetchone()
         if row is None:
             raise RecordMissing("Unknown release assessment")
-        return row[0], row[1], row[2], AssessmentRequest.from_json(row[3]), json.loads(row[4])
+        decision = load_json(row[4])
+        if not isinstance(decision, dict):
+            raise ValueError("Stored decision must be a JSON object")
+        return row[0], row[1], row[2], AssessmentRequest.from_json(row[3]), decision
 
     @staticmethod
     def _approvals(db, assessment_id):
@@ -634,7 +637,7 @@ class Governance:
             try:
                 candidate = self.registry.get_manifest(request.candidate_fingerprint)
                 reassessed = self._evaluate(db, candidate, request, active, now)
-            except (RecordMissing, ValueError, RecursionError):
+            except (RecordMissing, ValueError):
                 reassessed = {"eligibility": "blocked", "reasons": [{"code": "candidate_unverifiable"}]}
             scoped = all(
                 action["actor"] in self.actors and self.actors[action["actor"]].has(action["role"], agent)

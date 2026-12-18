@@ -51,7 +51,7 @@ def configure_dashboard(app: FastAPI, governance, actor) -> None:
                 FakeReviewer() if config.provider == "fake"
                 else ChatCompletions(config.endpoint, environ.get("AGENT_RELEASE_LAB_REVIEWER_TOKEN"))
             )
-        except (OSError, ValueError, RecursionError) as error:
+        except (OSError, ValueError) as error:
             raise HTTPException(503, "Advisory reviewer configuration unavailable") from error
         return config, provider
 

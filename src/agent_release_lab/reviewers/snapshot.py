@@ -13,7 +13,7 @@ def hide_artifact(evidence: dict) -> dict:
 def load_candidate(governance: Governance, assessment: dict) -> dict | None:
     try:
         return governance.registry.get_manifest(assessment["candidate_fingerprint"]).model_dump(mode="json")
-    except (RecordMissing, ValueError, RecursionError):
+    except (RecordMissing, ValueError):
         return None
 
 
@@ -33,7 +33,7 @@ def project_evidence(governance: Governance, assessment: dict) -> list[dict]:
                     producer=record.producer, untrusted_excerpt=artifact[:512].decode("utf-8", errors="replace"),
                     excerpt_truncated=len(artifact) > 512,
                 )
-        except (RecordMissing, RecordConflict, EvidenceMismatch, ValueError, RecursionError):
+        except (RecordMissing, RecordConflict, EvidenceMismatch, ValueError):
             pass
         evidence.append(item)
     return evidence

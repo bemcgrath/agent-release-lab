@@ -256,7 +256,7 @@ def evaluate_snapshot(
             "status": "rejected", "reason": "invalid_output", "structured_output_valid": False,
             "validation_issue_types": sorted({item["type"] for item in error.errors(include_input=False)}),
         }
-    except (AttributeError, TypeError, ValueError, RecursionError):
+    except (AttributeError, TypeError, ValueError):
         return result | {"status": "rejected", "reason": "invalid_output", "structured_output_valid": False}
     return result | {"status": "completed", "citations_valid": True,
                      "findings": findings.model_dump(mode="json")["findings"]}

@@ -65,7 +65,7 @@ class DeploymentGate:
             if candidate.agent_id != agent:
                 return "assessment_binding_mismatch", {}
             current = governance._evaluate(db, candidate, request, active, now)
-        except (RecordMissing, ValueError, RecursionError):
+        except (RecordMissing, ValueError):
             return "current_inputs_unverifiable", {}
         audit = {
             "assessment_generation": generation,

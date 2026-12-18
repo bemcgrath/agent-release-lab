@@ -53,7 +53,7 @@ def _json_body(model: type[RecordType]) -> Callable[[Request], Awaitable[RecordT
             data.extend(chunk)
         try:
             return model.from_json(data.decode("utf-8"))
-        except (ValueError, RecursionError) as error:
+        except ValueError as error:
             raise HTTPException(422, "Invalid JSON record") from error
 
     return parse

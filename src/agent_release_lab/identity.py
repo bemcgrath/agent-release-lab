@@ -47,11 +47,21 @@ def _reject_float(value: object) -> None:
             _reject_float(item)
 
 
+def load_json(raw: str | bytes) -> object:
+    try:
+        return json.loads(raw)
+    except RecursionError:
+        raise ValueError("JSON nesting exceeds supported depth") from None
+
+
 def canonical_json(value: object) -> bytes:
-    _reject_float(value)
-    return json.dumps(
-        value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
-    ).encode("utf-8")
+    try:
+        _reject_float(value)
+        return json.dumps(
+            value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+        ).encode("utf-8")
+    except RecursionError:
+        raise ValueError("JSON nesting exceeds supported depth") from None
 
 
 def sha256(data: bytes) -> str:
@@ -63,10 +73,13 @@ class Record(BaseModel):
 
     @classmethod
     def from_json(cls, raw: str | bytes) -> Self:
-        parsed = json.loads(
-            raw, object_pairs_hook=_unique_object,
-            parse_float=_reject_number, parse_constant=_reject_number,
-        )
+        try:
+            parsed = json.loads(
+                raw, object_pairs_hook=_unique_object,
+                parse_float=_reject_number, parse_constant=_reject_number,
+            )
+        except RecursionError:
+            raise ValueError("JSON nesting exceeds supported depth") from None
         return cls.model_validate_json(canonical_json(parsed))
 
     def canonical_bytes(self) -> bytes:

@@ -8,9 +8,9 @@ from agent_release_lab.comparison import (
     GovernanceSnapshot, ManifestMetadata, compare_governance, compare_manifests,
 )
 from agent_release_lab.evidence import EvaluationSuite, Evidence, EvidenceMismatch
-from agent_release_lab.identity import sha256
+from agent_release_lab.identity import canonical_json, sha256
 from agent_release_lab.manifests import Manifest
-from agent_release_lab.registry import RecordConflict, RecordMissing, Registry
+from agent_release_lab.registry import RecordConflict, RecordIntegrityError, RecordMissing, Registry
 
 
 def pin(name: str) -> dict:
@@ -205,3 +205,25 @@ def test_evidence_binding_and_integrity_after_reopen(tmp_path, manifest_data, su
         connection.execute("UPDATE evidence SET artifact = ? WHERE id = ?", (b"tampered", evidence.id))
     with pytest.raises(EvidenceMismatch, match="digest mismatch"):
         registry.get_verified_evidence(evidence.id, **lookup)
+
+
+def test_deep_nesting_raises_value_error_not_recursion_error(tmp_path):
+    deep_json = '{"runtime":{"nested":' + "[" * 1500 + "0" + "]" * 1500 + "}}"
+    with pytest.raises(ValueError, match="nesting"):
+        Manifest.from_json(deep_json)
+    nested: object = 0
+    for _ in range(1500):
+        nested = [nested]
+    with pytest.raises(ValueError, match="nesting"):
+        canonical_json(nested)
+
+    registry = Registry(tmp_path / "deep.sqlite3")
+    deep_payload = ("[" * 1500 + "0" + "]" * 1500).encode()
+    with sqlite3.connect(registry.path) as connection:
+        connection.execute("PRAGMA foreign_keys = OFF")
+        connection.execute(
+            "INSERT INTO evidence VALUES (?, ?, ?, ?, ?, ?)",
+            ("deep-ev", "a" * 64, "b" * 64, deep_payload, b"x", sha256(deep_payload)),
+        )
+    with pytest.raises(RecordIntegrityError, match="invalid"):
+        registry.get_evidence("deep-ev")
