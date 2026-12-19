@@ -1,0 +1,14 @@
+main { max-width: 1080px; margin: 12px auto; }
+section { margin: 22px 0; padding: clamp(14px, 3vw, 26px); background: white; border: 1px solid var(--line); border-radius: 14px; }
+#source { color: var(--blue); font-size: .86rem; }
+#headline { font-size: clamp(1.28rem, 3vw, 1.68rem); margin-bottom: 7px; }
+.table-wrap { margin: 18px 0; max-height: 420px; }
+table { min-width: 570px; }
+th { position: sticky; top: 0; background: var(--page); }
+td:first-child { overflow-wrap: anywhere; }
+tr[data-change="Regression"], #error { color: #912d25; background: #fff1ed; font-weight: 650; }
+tr[data-change="Fixed"] { color: #176248; background: #effaf5; }
+#error:not(:empty) { padding: 16px; }
+form { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin-top: 16px; }
+label { display: grid; gap: 6px; min-width: 0; flex: 1 1 240px; }
+input { max-width: 100%; min-width: 0; }

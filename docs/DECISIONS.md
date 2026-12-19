@@ -85,3 +85,8 @@
 - [PR #10](https://github.com/bemcgrath/agent-release-lab/pull/10) completed [local deployment authorization](GOVERNANCE_API.md#local-deployment-grants). Historical approval alone cannot initiate deployment. A separate deployer must pass current checks at issuance and consumption. The response preserves the approved assessment ID across reassessment.
 - The single-use guarantee covers one simulated initiation per grant within SQLite. Shared use still requires verified identities, managed keys and independent audit verification. Real deployment would also require a way to recover safely if an external action succeeds but recording its outcome fails.
 - Keep deployment simulated while evaluating the [Phase 6 proposal](ROADMAP.md#phase-6-proposal). Independent human grading and held-out evaluation remain separate research work.
+
+## Copilot Studio comparison pilot
+
+- Compare saved synthetic runs outside the trust and approval path. A result from the provider lacks a verified binding to a manifest and an immutable test suite. Never convert it directly into signed evidence.
+- Require like-for-like case IDs and metric types. Show every changed metric even if the overall case already failed. Exclude transcripts, generated rationales and user IDs from the export. Keep this pilot independent of the Phase 6 work.

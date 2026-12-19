@@ -6,6 +6,8 @@ AI evaluates and recommends. Deterministic controls enforce. Authorized humans r
 
 ## Implemented
 
+Try the [Copilot Studio comparison pilot](docs/COPILOT_PILOT.md) to see how identical pass rates can hide a new purchasing regression.
+
 - An installable Python 3.12 package with a local FastAPI service exposing `GET /health`.
 - A smoke test and automated Python validation on Windows and Linux.
 - Architecture and governance contracts, a research plan, and 22 labeled synthetic scenarios documented for future experiments.

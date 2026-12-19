@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>Copilot run comparison | Agent Release Lab</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="compare.css">
+  <script defer src="compare.js"></script>
+</head>
+<body>
+  <header class="top"><a class="brand" href="/"><span class="brand-mark">L</span>Agent Release Lab</a>
+    <span class="mode-label">Read only</span></header>
+  <main>
+    <h1>Compare Copilot runs</h1>
+    <p>Review individual test results before deciding whether to advance a release.</p>
+    <section id="report" hidden aria-live="polite">
+      <div class="overview"><strong id="source"></strong><button id="export" class="secondary">Save JSON report</button></div>
+      <h2 id="headline"></h2>
+      <p id="summary"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Test case</th><th>Metric</th><th>Baseline</th><th>Candidate</th><th>Change</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="muted">Run IDs do not prove which agent version was tested. This report cannot authorize a release.</p>
+    </section>
+    <p role="alert" id="error"></p>
+    <section>
+      <h2>Compare two saved runs</h2>
+      <p class="muted">Use synthetic Copilot Studio Get Maker Evaluation Test Run JSON responses from the same test set.
+        Both files go to this local server for comparison. Nothing is registered.</p>
+      <form>
+        <label>Baseline<input type="file" accept=".json" required></label>
+        <label>Candidate<input type="file" accept=".json" required></label>
+        <button>Compare</button>
+        <button type="button" id="demo" class="secondary">Reset demo</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

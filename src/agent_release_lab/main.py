@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 from .api import configure_registry_routes
+from .copilot import configure_comparison
 from .dashboard import configure_dashboard
 from .governance.api import configure_governance_routes
 from .governance.models import LocalTrust
@@ -20,6 +21,7 @@ def create_app(database_path: str | Path | None = None, *, trust: LocalTrust | N
         trust = LocalTrust.from_json(Path(trust_path).read_bytes()) if trust_path else LocalTrust()
     configure_registry_routes(app, database)
     governance, actor = configure_governance_routes(app, database, trust)
+    configure_comparison(app)
     configure_dashboard(app, governance, actor)
 
     @app.get("/health")
